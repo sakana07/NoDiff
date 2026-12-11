@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoDiff — 精準資訊比對工作台</title>
+
+    <!-- 載入 Google Fonts: Inter (英文)、Noto Sans TC (繁體中文)、JetBrains Mono (數據與科技感標籤) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 載入 html2canvas 以支援單張方案卡片匯出 PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- Tailwind 自訂暖色低飽和主題設定 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        // 暖色低飽和高級色系（淺色模式基底）
+                        sand: {
+                            50: '#FDFBF7',   // 卡片純暖白
+                            100: '#F6F3EE',  // 頁面底色（燕麥米白）
+                            150: '#EFEAE2',  // 側邊欄與次要區塊（溫潤石膏色）
+                            200: '#E5DDD2',  // 細微邊框與分隔線
+                            300: '#D4C9BA',  // 強調邊框
+                            400: '#B5A898',  // 輔助文字
+                            500: '#8E8275',  // 次要標籤文字
+                            600: '#6B6258',  // 內文次要灰褐
+                            700: '#49423B',  // 深灰褐
+                            800: '#2E2A26',  // 主文字（暖炭黑）
+                            900: '#1D1A18',  // 夜間主底色
+                            950: '#151311',  // 夜間深底色
+                        },
+                        // 主強調色：低飽和暖陶土／古銅琥珀
+                        terracotta: {
+                            50: '#FAF4EF',
+                            100: '#F2E4D9',
+                            200: '#E4C8B4',
+                            400: '#C4926E',
+                            500: '#AE7A56',
+                            600: '#946342',
+                            700: '#784E32',
+                        },
+                        // 正面／精準選取：低飽和鼠尾草綠
+                        sage: {
+                            50: '#F1F5F1',
+                            100: '#DFE8E0',
+                            400: '#82A086',
+                            500: '#67846B',
+                            600: '#516B55',
+                        },
+                        // 負面：低飽和乾燥玫瑰磚紅
+                        clay: {
+                            50: '#FAF2F0',
+                            100: '#F2DFDC',
+                            400: '#C98377',
+                            500: '#B46B5F',
+                            600: '#965449',
+                        },
+                        // 爭議：低飽和暖赭黃
+                        ochre: {
+                            50: '#FBF7EE',
+                            100: '#F4E9D2',
+                            400: '#CFA562',
+                            500: '#B88D48',
+                            600: '#997233',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(46, 42, 38, 0.05)',
+                        'card': '0 8px 30px -6px rgba(46, 42, 38, 0.06)',
+                        'glow': '0 0 0 3px rgba(174, 122, 86, 0.16)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* 自訂捲軸樣式，維持整體溫潤極簡美感 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(142, 130, 117, 0.28);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(142, 130, 117, 0.5);
+        }
+
+        /* 瞄準鏡掃描動畫（按下搜尋時的精準鎖定感） */
+        @keyframes scopeSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(90deg) scale(1.08); }
+            100% { transform: rotate(180deg) scale(1); }
+        }
+        .animate-scope-lock {
+            animation: scopeSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        /* 淡入上移動畫 */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 細微科技網格背景（低透明度不干擾閱讀） */
+        .bg-tech-grid {
+            background-image: radial-gradient(rgba(142, 130, 117, 0.16) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .dark .bg-tech-grid {
+            background-image: radial-gradient(rgba(212, 201, 186, 0.09) 1px, transparent 1px);
+        }
+
+        /* 樹狀結構連接線 */
+        .tree-branch {
+            position: relative;
+        }
+        .tree-branch::before {
+            content: '';
+            position: absolute;
+            left: -13px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background-color: currentColor;
+            opacity: 0.22;
+        }
+        .tree-branch:last-child::before {
+            height: 15px;
+        }
+        .tree-branch::after {
+            content: '';
+            position: absolute;
+            left: -13px;
+            top: 15px;
+            width: 10px;
+            height: 1px;
+            background-color: currentColor;
+            opacity: 0.22;
+        }
+
+        /* =========================================================
+           資料卡懸浮立體與互動特效
+           ========================================================= */
+        .plan-card-wrapper {
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .plan-card-wrapper:hover {
+            transform: translateY(-6px);
+        }
+        .plan-card-surface {
+            position: relative;
+            transition: box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease;
+        }
+        .plan-card-wrapper:hover .plan-card-surface {
+            box-shadow: 0 20px 42px -12px rgba(46, 42, 38, 0.13),
+                        0 6px 16px -6px rgba(174, 122, 86, 0.14);
+        }
+        .dark .plan-card-wrapper:hover .plan-card-surface {
+            box-shadow: 0 22px 46px -12px rgba(0, 0, 0, 0.55),
+                        0 0 0 1px rgba(196, 146, 110, 0.28);
+        }
+
+        /* 卡片頂部科技精準掃描線（懸停時由左至右展開） */
+        .card-hover-beam {
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .plan-card-wrapper:hover .card-hover-beam {
+            transform: scaleX(1);
+        }
+
+        /* =========================================================
+           筆記本索引標籤貼紙樣式（匯出 PDF / 匯出 PNG）
+           ========================================================= */
+        .notebook-tab {
+            position: relative;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 -2px 8px -2px rgba(46, 42, 38, 0.06),
+                        inset 0 -3px 5px -3px rgba(46, 42, 38, 0.10);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        padding-bottom 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.24s ease,
+                        filter 0.2s ease;
+        }
+        .notebook-tab::before {
+            /* 模擬標籤貼紙左側膠帶色條 */
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            border-top-left-radius: 10px;
+            background-color: var(--tab-accent, #AE7A56);
+        }
+        .notebook-tab:hover {
+            transform: translateY(-4px);
+            padding-bottom: 10px;
+            box-shadow: 0 -6px 14px -4px rgba(46, 42, 38, 0.12);
+        }
+        .notebook-tab:active {
+            transform: translateY(-1px);
+        }
+
+        /* 列印 / 匯出 PDF 最佳化樣式 */
+        @media print {
+            #sidebar,
+            #mobile-sidebar-backdrop,
+            #reopen-sidebar-btn,
+            #toast-container,
+            .no-print {
+                display: none !important;
+            }
+            #main-wrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            #sticky-search-header {
+                position: static !important;
+                box-shadow: none !important;
+                border: 1px solid #D4C9BA !important;
+            }
+            body {
+                background: #FFFFFF !important;
+                color: #1D1A18 !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            /* 單張資料卡匯出 PDF 時，僅列印指定卡片 */
+            body.printing-single-card #sticky-search-header,
+            body.printing-single-card #results-overview-bar,
+            body.printing-single-card #section-comparison,
+            body.printing-single-card #section-conclusion,
+            body.printing-single-card .plan-card-wrapper:not(.print-target-card) {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-sand-100 dark:bg-sand-900 text-sand-800 dark:text-sand-100 font-sans antialiased selection:bg-terracotta-200 selection:text-sand-900 dark:selection:bg-terracotta-700 dark:selection:text-sand-50 transition-colors duration-300 overflow-x-hidden">
+
+    <!-- 行動裝置側邊欄遮罩 -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-sand-900/35 backdrop-blur-[2px] z-30 hidden md:hidden transition-opacity duration-300"></div>
+
+    <!-- 應用程式整體外框 -->
+    <div class="min-h-screen flex relative bg-tech-grid">
+
+        <!-- =========================================================
+             左側可收合 Sidebar (對應設計稿左側結構)
+             ========================================================= -->
+        <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 bg-sand-150/95 dark:bg-[#221F1C]/95 backdrop-blur-md border-r border-sand-200 dark:border-sand-700/70 flex flex-col transition-transform duration-300 ease-out shadow-soft md:shadow-none">
+
+            <!-- Sidebar 頂部功能列：收合按鈕、設定齒輪、日/夜切換 -->
+            <div class="px-4 py-3.5 border-b border-sand-200/80 dark:border-sand-700/60 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <!-- 側邊欄收合按鈕 (≡) -->
+                    <button onclick="toggleSidebar()" title="收合側邊欄" aria-label="收合側邊欄"
+                        class="p-2 rounded-lg border border-sand-300/70 dark:border-sand-700 bg-sand-50/80 dark:bg-sand-800/70 hover:bg-sand-50 dark:hover:bg-sand-700 text-sand-700 dark:text-sand-200 transition-all active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7"></line>
+                            <line x1="4" y1="12" x2="20" y2="12"></line>
+                            <line x1="4" y1="17" x2="20" y2="17"></line>
+                        </svg>
+                    </button>
+
+                    <!-- 設定按鈕 (⚙) -->
+                    <button onclick="toggleSettingsModal(true)" title="偏好設定" aria-label="偏好設定"
+                        class="p-2 rounded-lg border border-transparent hover:border-sand-300/70 dark:hover:border-sand-700 hover:bg-sand-50/80 dark:hover:bg-sand-800/70 text-sand-600 dark:text-sand-300 hover:text-sand-800 dark:hover:text-sand-100 transition-all active:scale-95">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 日／夜模式分段切換器 (☀️ | 🌙) -->
+                <div class="inline-flex items-center p-0.5 rounded-lg border border-sand-300/80 dark:border-sand-700 bg-sand-100 dark:bg-sand-900/70" role="group" aria-label="切換深淺色主題">
+                    <button id="theme-light-btn" onclick="setTheme('light')" title="淺色模式"
+                        class="p-1.5 rounded-md transition-all bg-sand-50 dark:bg-transparent text-terracotta-600 dark:text-sand-400 shadow-sm dark:shadow-none">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                    </button>
+                    <button id="theme-dark-btn" onclick="setTheme('dark')" title="深色模式"
+                        class="p-1.5 rounded-md transition-all text-sand-500 dark:text-terracotta-400 dark:bg-sand-800 dark:shadow-sm">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 側邊欄導覽樹狀選單 -->
+            <nav class="flex-1 overflow-y-auto px-3.5 py-5 space-y-1.5 select-none" aria-label="主導覽">
+                <!-- 分區標籤 -->
+                <div class="px-2.5 pb-1.5 flex items-center justify-between">
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-sand-500 dark:text-sand-400">Navigation</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-sage-500 animate-pulse" title="系統就緒"></span>
+                </div>
+
+                <!-- 1. 關於 (About) -->
+                <button id="nav-about" onclick="switchView('about')"
+                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-sand-700 dark:text-sand-300 hover:bg-sand-200/70 dark:hover:bg-sand-800/80 transition-all text-left group">
+                    <svg class="w-4 h-4 text-sand-500 group-hover:text-terracotta-500 transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span data-i18n="navAbout">關於</span>
+                </button>
+
+                <!-- 2. 搜尋頁面 (可展開子樹：方案、比較、結論) -->
+                <div>
+                    <button id="nav-search" onclick="handleSearchNavClick()"
+                        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-sand-50 dark:bg-sand-800/90 text-sand-900 dark:text-sand-50 border border-sand-200/90 dark:border-sand-700/80 shadow-xs transition-all text-left group">
+                        <span class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-terracotta-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="7"></circle>
+                                <line x1="12" y1="2" x2="12" y2="5"></line>
+                                <line x1="12" y1="19" x2="12" y2="22"></line>
+                                <line x1="2" y1="12" x2="5" y2="12"></line>
+                                <line x1="19" y1="12" x2="22" y2="12"></line>
+                                <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                            </svg>
+                            <span data-i18n="navSearch">搜尋</span>
+                        </span>
+                        <!-- 展開箭頭 -->
+                        <svg id="caret-search" class="w-3.5 h-3.5 text-sand-500 transition-transform duration-200 rotate-0" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 10l5 5 5-5H7z"/>
+                        </svg>
+                    </button>
+
+                    <!-- 搜尋子項目樹狀清單 -->
+                    <div id="submenu-search" class="mt-1.5 ml-6 pl-3 space-y-1 text-sand-600 dark:text-sand-400 overflow-hidden transition-all duration-300">
+
+                        <!-- 子項目 2-1：方案 (可展開動態方案標題) -->
+                        <div class="tree-branch">
+                            <button onclick="togglePlansSubmenu()"
+                                class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm font-medium text-sand-700 dark:text-sand-200 hover:bg-sand-200/60 dark:hover:bg-sand-800/70 transition-colors">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-3.5 h-3.5 text-terracotta-500/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="4" width="18" height="6" rx="1.5"></rect>
+                                        <rect x="3" y="14" width="18" height="6" rx="1.5"></rect>
+                                    </svg>
+                                    <span data-i18n="navPlans">方案</span>
+                                    <span id="sidebar-plan-count" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-terracotta-100 dark:bg-terracotta-700/40 text-terracotta-700 dark:text-terracotta-200">0</span>
+                                </span>
+                                <svg id="caret-plans" class="w-3.5 h-3.5 text-sand-400 transition-transform duration-200 rotate-0" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M7 10l5 5 5-5H7z"/>
+                                </svg>
+                            </button>
+
+                            <!-- 動態生成的方案標題清單 (未搜尋前顯示「無」) -->
+                            <div id="submenu-plans" class="mt-0.5 ml-5 pl-3 space-y-0.5 text-sand-500 dark:text-sand-400">
+                                <div class="tree-branch py-1.5 px-2 text-xs italic text-sand-400 dark:text-sand-500 flex items-center gap-1.5">
+                                    <span data-i18n="navNone">無</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 子項目 2-2：比較 -->
+                        <div class="tree-branch">
+                            <button id="nav-compare" onclick="scrollToSection('section-comparison')"
+                                class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium text-sand-700 dark:text-sand-300 hover:bg-sand-200/60 dark:hover:bg-sand-800/70 transition-colors text-left">
+                                <svg class="w-3.5 h-3.5 text-sand-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                                    <line x1="9" y1="21" x2="9" y2="9"></line>
+                                    <line x1="15" y1="21" x2="15" y2="9"></line>
+                                </svg>
+                                <span data-i18n="navCompare">比較</span>
+                            </button>
+                        </div>
+
+                        <!-- 子項目 2-3：結論 -->
+                        <div class="tree-branch">
+                            <button id="nav-conclusion" onclick="scrollToSection('section-conclusion')"
+                                class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium text-sand-700 dark:text-sand-300 hover:bg-sand-200/60 dark:hover:bg-sand-800/70 transition-colors text-left">
+                                <svg class="w-3.5 h-3.5 text-sand-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                                </svg>
+                                <span data-i18n="navConclusion">結論</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 側邊欄底部系統狀態資訊 -->
+            <div class="px-4 py-3 border-t border-sand-200/80 dark:border-sand-700/60 text-[11px] font-mono text-sand-500 dark:text-sand-400 flex items-center justify-between">
+                <span class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-terracotta-500/80"></span>
+                    NoDiff v1.4
+                </span>
+                <span class="opacity-75">PRECISION UI</span>
+            </div>
+        </aside>
+
+        <!-- =========================================================
+             右側主工作區
+             ========================================================= -->
+        <div id="main-wrapper" class="flex-1 flex flex-col min-w-0 md:ml-64 transition-all duration-300">
+
+            <!-- 當側邊欄收合時，顯示於左上角的展開浮動鈕 -->
+            <button id="reopen-sidebar-btn" onclick="toggleSidebar(true)" title="展開側邊欄" aria-label="展開側邊欄"
+                class="fixed top-3.5 left-3.5 z-30 hidden p-2.5 rounded-xl bg-sand-50/95 dark:bg-sand-800/95 border border-sand-300/80 dark:border-sand-700 text-sand-700 dark:text-sand-200 shadow-soft hover:border-terracotta-400 hover:text-terracotta-600 transition-all active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="4" y1="7" x2="20" y2="7"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="17" x2="20" y2="17"></line>
+                </svg>
+            </button>
+
+            <!-- =====================================================
+                 檢視 A：搜尋與一頁式比對主頁 (預設顯示)
+                 ===================================================== -->
+            <div id="view-search" class="flex-1 flex flex-col">
+
+                <!-- 永久置頂搜尋控制列 (對應圖一，捲動時固定於視窗頂端) -->
+                <header id="sticky-search-header" class="sticky top-0 z-20 bg-sand-100/90 dark:bg-sand-900/90 backdrop-blur-md border-b border-sand-200/90 dark:border-sand-700/70 transition-all duration-300">
+                    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+
+                        <!-- 幾何科技感外框 (呼應手繪稿左上 Logo、右上與左下 L 型線框) -->
+                        <div class="relative rounded-2xl bg-sand-50/90 dark:bg-[#26231F]/90 border border-sand-200/80 dark:border-sand-700/70 shadow-soft px-4 sm:px-6 py-4 transition-all">
+                            <!-- 幾何裝飾直角線 (右上與左下) -->
+                            <span class="pointer-events-none absolute -top-[1px] -right-[1px] w-7 h-7 border-t-2 border-r-2 border-terracotta-500/65 rounded-tr-2xl"></span>
+                            <span class="pointer-events-none absolute -bottom-[1px] -left-[1px] w-7 h-7 border-b-2 border-l-2 border-terracotta-500/65 rounded-bl-2xl"></span>
+
+                            <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
+                                <!-- 品牌標題 NoDiff + 行動端漢堡鈕 -->
+                                <div class="flex items-center justify-between lg:flex-col lg:items-start lg:justify-between shrink-0 lg:w-44">
+                                    <div class="flex items-center gap-2.5">
+                                        <!-- 行動裝置快速展開側邊欄按鈕 -->
+                                        <button onclick="toggleSidebar(true)" class="md:hidden p-1.5 -ml-1 rounded-lg border border-sand-200 dark:border-sand-700 text-sand-700 dark:text-sand-200" aria-label="開啟選單">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                                <line x1="4" y1="7" x2="20" y2="7"></line>
+                                                <line x1="4" y1="12" x2="20" y2="12"></line>
+                                                <line x1="4" y1="17" x2="20" y2="17"></line>
+                                            </svg>
+                                        </button>
+                                        <div>
+                                            <h1 class="text-2xl sm:text-[26px] font-bold tracking-tight text-sand-900 dark:text-sand-50 leading-none flex items-center gap-1.5">
+                                                <span>NoDiff</span>
+                                                <span class="inline-block w-1.5 h-1.5 rounded-full bg-terracotta-500 mt-1"></span>
+                                            </h1>
+                                            <!-- 專業化品牌標語 KNOW THE DIFF -->
+                                            <div class="mt-1.5 flex items-center gap-1.5">
+                                                <span class="w-3 h-[1.5px] rounded-full bg-terracotta-500/80 shrink-0"></span>
+                                                <p class="text-[10px] font-mono font-semibold tracking-[0.22em] text-sand-600 dark:text-sand-300 uppercase leading-none whitespace-nowrap">
+                                                    KNOW THE <span class="text-terracotta-600 dark:text-terracotta-400">DIFF</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 行動端快速收合搜尋列按鈕（搜尋後顯示） -->
+                                    <button id="mobile-header-collapse-btn" type="button" onclick="toggleCompactSearch()"
+                                        class="hidden lg:hidden px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sand-150 dark:bg-sand-800 border border-sand-200 dark:border-sand-700 text-sand-600 dark:text-sand-300 hover:border-terracotta-400 transition-colors">
+                                        收合條件
+                                    </button>
+                                </div>
+
+                                <!-- 搜尋表單（分類、關鍵字、筆數、Search 按鈕與精準瞄準鏡圖示） -->
+                                <form id="search-form" onsubmit="handleSearchSubmit(event)" class="flex-1 space-y-3 min-w-0">
+                                    <!-- 第一列：分類單選 -->
+                                    <div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
+                                        <span data-i18n="labelCategory" class="text-xs font-semibold text-sand-600 dark:text-sand-400 sm:w-16 sm:pt-1 shrink-0 tracking-wide">分類：</span>
+                                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                            <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
+                                                <input type="radio" name="category" value="金融" class="sr-only">
+                                                <span class="radio-dot w-4 h-4 rounded-full border border-sand-400/70 flex items-center justify-center transition-all"></span>
+                                                <span data-i18n="catFinance">金融</span>
+                                            </label>
+                                            <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
+                                                <input type="radio" name="category" value="科技" class="sr-only">
+                                                <span class="radio-dot w-4 h-4 rounded-full border border-sand-400/70 flex items-center justify-center transition-all"></span>
+                                                <span data-i18n="catTech">科技</span>
+                                            </label>
+                                            <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
+                                                <input type="radio" name="category" value="遊戲" class="sr-only">
+                                                <span class="radio-dot w-4 h-4 rounded-full border border-sand-400/70 flex items-center justify-center transition-all"></span>
+                                                <span data-i18n="catGaming">遊戲</span>
+                                            </label>
+                                            <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
+                                                <input type="radio" name="category" value="美妝" checked class="sr-only">
+                                                <span class="radio-dot w-4 h-4 rounded-full border border-sand-400/70 flex items-center justify-center transition-all"></span>
+                                                <span data-i18n="catBeauty">美妝</span>
+                                            </label>
+                                            <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
+                                                <input type="radio" name="category" value="時事" class="sr-only">
+                                                <span class="radio-dot w-4 h-4 rounded-full border border-sand-400/70 flex items-center justify-center transition-all"></span>
+                                                <span data-i18n="catNews">時事</span>
+                                            </label>
+                                            <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
+                                                <input type="radio" name="category" value="學術" class="sr-only">
+                                                <span class="radio-dot w-4 h-4 rounded-full border border-sand-400/70 flex items-center justify-center transition-all"></span>
+                                                <span data-i18n="catAcademic">學術</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- 第二列：搜尋輸入框 -->
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                                        <label for="search-input" data-i18n="labelQuery" class="text-xs font-semibold text-sand-600 dark:text-sand-400 sm:w-16 shrink-0 tracking-wide">搜尋：</label>
+                                        <div class="relative flex-1 max-w-xl">
+                                            <input id="search-input" type="text" value="木質調 香水" data-i18n-placeholder="searchPlaceholder" placeholder="輸入欲比對的主題關鍵字..."
+                                                class="w-full px-3.5 py-2 rounded-xl bg-sand-100/80 dark:bg-sand-900/70 border border-sand-300/80 dark:border-sand-700 text-sm text-sand-900 dark:text-sand-50 placeholder-sand-400 focus:outline-none focus:border-terracotta-500 focus:shadow-glow transition-all">
+                                        </div>
+                                    </div>
+
+                                    <!-- 第三列：筆數選擇 + Search 按鈕 + 精準瞄準鏡 Icon -->
+                                    <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+                                        <div class="flex items-center gap-2 sm:gap-3">
+                                            <label for="count-select" data-i18n="labelCount" class="text-xs font-semibold text-sand-600 dark:text-sand-400 sm:w-16 shrink-0 tracking-wide">筆數：</label>
+                                            <div class="relative">
+                                                <select id="count-select"
+                                                    class="appearance-none pl-3.5 pr-8 py-1.5 rounded-xl bg-sand-100/80 dark:bg-sand-900/70 border border-sand-300/80 dark:border-sand-700 text-sm font-mono font-semibold text-sand-800 dark:text-sand-100 focus:outline-none focus:border-terracotta-500 focus:shadow-glow cursor-pointer transition-all">
+                                                    <option value="2">2</option>
+                                                    <option value="3" selected>3</option>
+                                                    <option value="4">4</option>
+                                                </select>
+                                                <svg class="pointer-events-none w-3.5 h-3.5 text-sand-500 absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M7 10l5 5 5-5H7z"/>
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        <!-- Search 按鈕與瞄準鏡 Icon（對應圖一右下結構） -->
+                                        <div class="flex items-center gap-3 ml-auto sm:ml-0">
+                                            <button type="submit"
+                                                class="group px-6 py-2 rounded-xl bg-sand-800 hover:bg-terracotta-600 dark:bg-terracotta-500 dark:hover:bg-terracotta-400 text-sand-50 text-sm font-semibold tracking-wider shadow-soft hover:shadow-card transition-all active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer">
+                                                <span id="search-btn-label" data-i18n="btnSearch">Search</span>
+                                                <svg class="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                                </svg>
+                                            </button>
+
+                                            <!-- 精準瞄準鏡 Icon -->
+                                            <button type="submit" title="精準鎖定搜尋" aria-label="精準鎖定搜尋"
+                                                class="p-1.5 rounded-full text-terracotta-600 dark:text-terracotta-400 hover:bg-terracotta-50 dark:hover:bg-terracotta-700/20 transition-all cursor-pointer group">
+                                                <svg id="scope-icon" class="w-9 h-9 transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                                                    <circle cx="20" cy="20" r="12.5" stroke-opacity="0.9"></circle>
+                                                    <circle cx="20" cy="20" r="5" stroke-dasharray="2.5 2.5" stroke-opacity="0.65"></circle>
+                                                    <line x1="20" y1="3" x2="20" y2="11"></line>
+                                                    <line x1="20" y1="29" x2="20" y2="37"></line>
+                                                    <line x1="3" y1="20" x2="11" y2="20"></line>
+                                                    <line x1="29" y1="20" x2="37" y2="20"></line>
+                                                    <circle cx="20" cy="20" r="1.8" fill="currentColor" stroke="none"></circle>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- 主內容滾動區 -->
+                <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
+
+                    <!-- 狀態 1：尚未搜尋前的初始歡迎狀態 (對應圖一) -->
+                    <section id="empty-state" class="py-16 sm:py-24 flex flex-col items-center justify-center text-center animate-fade-up">
+                        <div class="w-16 h-16 rounded-2xl bg-sand-50 dark:bg-sand-800/80 border border-sand-200 dark:border-sand-700 shadow-soft flex items-center justify-center mb-6 text-terracotta-500">
+                            <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <circle cx="20" cy="20" r="12"></circle>
+                                <line x1="20" y1="4" x2="20" y2="11"></line>
+                                <line x1="20" y1="29" x2="20" y2="36"></line>
+                                <line x1="4" y1="20" x2="11" y2="20"></line>
+                                <line x1="29" y1="20" x2="36" y2="20"></line>
+                                <circle cx="20" cy="20" r="2.2" fill="currentColor" stroke="none"></circle>
+                            </svg>
+                        </div>
+                        <p class="text-xs font-mono uppercase tracking-[0.22em] text-terracotta-600 dark:text-terracotta-400 mb-2">Ready To Target</p>
+                        <h2 data-i18n="emptyTitle" class="text-xl sm:text-2xl font-semibold text-sand-900 dark:text-sand-50 mb-2.5">設定條件並點擊 Search，展開精準比對</h2>
+                        <p data-i18n="emptyDesc" class="text-sm text-sand-600 dark:text-sand-400 max-w-md leading-relaxed mb-7">
+                            NoDiff 將自動萃取多源口碑、量化核心指標、生成橫向方案比對表，並為您彙整可執行的決策結論。
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-sand-500 dark:text-sand-400 font-mono">
+                            <span data-i18n="step01" class="px-3 py-1.5 rounded-full bg-sand-50 dark:bg-sand-800/70 border border-sand-200 dark:border-sand-700">01 方案資料卡</span>
+                            <span class="opacity-40">→</span>
+                            <span data-i18n="step02" class="px-3 py-1.5 rounded-full bg-sand-50 dark:bg-sand-800/70 border border-sand-200 dark:border-sand-700">02 方案比對表</span>
+                            <span class="opacity-40">→</span>
+                            <span data-i18n="step03" class="px-3 py-1.5 rounded-full bg-sand-50 dark:bg-sand-800/70 border border-sand-200 dark:border-sand-700">03 綜合結論</span>
+                        </div>
+                    </section>
+
+                    <!-- 狀態 2：搜尋載入中（精準鎖定過場） -->
+                    <section id="loading-state" class="hidden py-24 flex flex-col items-center justify-center text-center">
+                        <div class="relative w-16 h-16 flex items-center justify-center text-terracotta-500 mb-5">
+                            <svg class="w-14 h-14 animate-scope-lock" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <circle cx="20" cy="20" r="13"></circle>
+                                <line x1="20" y1="3" x2="20" y2="11"></line>
+                                <line x1="20" y1="29" x2="20" y2="37"></line>
+                                <line x1="3" y1="20" x2="11" y2="20"></line>
+                                <line x1="29" y1="20" x2="37" y2="20"></line>
+                            </svg>
+                            <span class="absolute w-2 h-2 rounded-full bg-sage-500 animate-ping"></span>
+                        </div>
+                        <p class="font-mono text-xs tracking-widest uppercase text-terracotta-600 dark:text-terracotta-400 mb-1.5">Analyzing Sources...</p>
+                        <p id="loading-desc" class="text-sm text-sand-600 dark:text-sand-400">正在校準「美妝 / 木質調 香水」跨平台樣本與核心指標</p>
+                    </section>
+
+                    <!-- 狀態 3：完整搜尋結果（一頁式：圖二資料卡 + 圖三比對表 + 圖四結論） -->
+                    <div id="results-container" class="hidden space-y-14">
+
+                        <!-- 報告概覽列 + 頂部匯出 PDF 按鈕 (對應圖二右上角匯出 PDF) -->
+                        <div id="results-overview-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sand-200/80 dark:border-sand-700/70">
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-sand-500 dark:text-sand-400">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage-50 dark:bg-sage-600/20 text-sage-600 dark:text-sage-400 border border-sage-200/80 dark:border-sage-600/30 font-medium">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>
+                                    <span data-i18n="statusComplete">檢索完成</span>
+                                </span>
+                                <span id="report-meta-badge" class="px-2.5 py-1 rounded-full bg-sand-150 dark:bg-sand-800 text-sand-700 dark:text-sand-300">
+                                    美妝 · 木質調 香水 · 3 筆方案
+                                </span>
+                                <span id="report-timestamp" class="opacity-75"></span>
+                            </div>
+
+                            <button onclick="exportToPDF()"
+                                class="no-print self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-sand-50 dark:bg-sand-800 border border-sand-300/90 dark:border-sand-600 text-sand-700 dark:text-sand-200 hover:border-terracotta-500 hover:text-terracotta-600 dark:hover:text-terracotta-400 shadow-xs transition-all active:scale-95">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <span data-i18n="exportPdf">匯出 PDF</span>
+                            </button>
+                        </div>
+
+                        <!-- =================================================
+                             區塊一（圖二）：各方案資料卡容器
+                             ================================================= -->
+                        <section id="section-plans" class="space-y-12 pt-2 scroll-mt-44">
+                            <!-- 由 JavaScript 動態渲染 Tom Ford / Aesop / Byredo 等方案卡片 -->
+                        </section>
+
+                        <!-- =================================================
+                             區塊二（圖三）：方案比對表
+                             ================================================= -->
+                        <section id="section-comparison" class="scroll-mt-44 print-break-avoid">
+                            <div class="flex items-end justify-between gap-3 mb-3.5">
+                                <div>
+                                    <p class="text-[11px] font-mono uppercase tracking-widest text-terracotta-600 dark:text-terracotta-400 mb-0.5">Matrix Comparison</p>
+                                    <h2 class="text-xl font-bold text-sand-900 dark:text-sand-50 flex items-center gap-2">
+                                        <svg class="w-5 h-5 text-terracotta-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                                            <line x1="9" y1="21" x2="9" y2="9"></line>
+                                            <line x1="15" y1="21" x2="15" y2="9"></line>
+                                        </svg>
+                                        <span data-i18n="comparisonTitle">方案比對表</span>
+                                    </h2>
+                                </div>
+
+                                <!-- 對應圖三右上角的匯出 PDF 按鈕 -->
+                                <button onclick="exportToPDF()"
+                                    class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-sand-50 dark:bg-sand-800 border border-sand-300/90 dark:border-sand-600 text-sand-700 dark:text-sand-200 hover:border-terracotta-500 hover:text-terracotta-600 dark:hover:text-terracotta-400 shadow-xs transition-all active:scale-95">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                                        <polyline points="9 15 12 18 15 15"></polyline>
+                                    </svg>
+                                    <span data-i18n="exportPdf">匯出 PDF</span>
+                                </button>
+                            </div>
+
+                            <!-- 響應式比對表格卡片 -->
+                            <div class="rounded-2xl bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700/80 shadow-card overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table id="comparison-table" class="w-full text-left border-collapse min-w-[600px]">
+                                        <!-- 由 JS 動態填入表頭與列資料 -->
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- =================================================
+                             區塊三（圖四）：結論區與底部匯出 PDF 按鈕
+                             ================================================= -->
+                        <section id="section-conclusion" class="scroll-mt-44 print-break-avoid pt-2">
+                            <!-- 帶標題嵌於左上角邊框的結論方框（呼應手繪稿圖四） -->
+                            <div class="relative rounded-2xl bg-sand-50 dark:bg-[#26231F] border border-sand-300/80 dark:border-sand-700 shadow-card px-6 sm:px-8 pt-8 pb-7">
+                                <!-- 嵌入邊框的「結論：」標題標籤 -->
+                                <div class="absolute -top-4 left-6 px-3.5 py-1 rounded-xl bg-sand-100 dark:bg-sand-900 border border-sand-200 dark:border-sand-700 flex items-center gap-2 shadow-xs">
+                                    <svg class="w-4 h-4 text-terracotta-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                    <h2 data-i18n="conclusionTitle" class="text-base sm:text-lg font-bold text-sand-900 dark:text-sand-50 tracking-wide">結論：</h2>
+                                </div>
+
+                                <!-- 結論內容（由 JS 動態注入，依據方案筆數微調） -->
+                                <div id="conclusion-content" class="space-y-5 text-sm sm:text-[15px] leading-relaxed text-sand-700 dark:text-sand-200">
+                                </div>
+                            </div>
+
+                            <!-- 對應圖四底部置中的大顆「匯出 PDF」按鈕 -->
+                            <div class="no-print mt-8 flex justify-center">
+                                <button onclick="exportToPDF()"
+                                    class="px-8 py-3 rounded-2xl bg-sand-800 hover:bg-terracotta-600 dark:bg-terracotta-500 dark:hover:bg-terracotta-400 text-sand-50 text-sm font-semibold tracking-wider shadow-soft hover:shadow-card transition-all active:scale-[0.98] inline-flex items-center gap-2.5">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                    <span data-i18n="exportFullPdf">匯出 PDF 完整報告</span>
+                                </button>
+                            </div>
+                        </section>
+
+                    </div>
+                </main>
+            </div>
+
+            <!-- =====================================================
+                 檢視 B：關於 NoDiff 頁面 (點擊側邊欄「關於」時切換)
+                 ===================================================== -->
+            <div id="view-about" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-fade-up">
+                <!-- 行動端頂部開啟側邊欄按鈕 -->
+                <div class="md:hidden mb-4">
+                    <button onclick="toggleSidebar(true)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sand-50 dark:bg-sand-800 border border-sand-200 dark:border-sand-700 text-xs font-medium text-sand-700 dark:text-sand-200">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="4" y1="7" x2="20" y2="7"></line>
+                            <line x1="4" y1="12" x2="20" y2="12"></line>
+                            <line x1="4" y1="17" x2="20" y2="17"></line>
+                        </svg>
+                        <span data-i18n="mobileOpenMenu">開啟導覽選單</span>
+                    </button>
+                </div>
+
+                <div class="relative rounded-3xl bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700/80 shadow-card p-7 sm:p-10">
+                    <span class="pointer-events-none absolute -top-[1px] -right-[1px] w-8 h-8 border-t-2 border-r-2 border-terracotta-500/65 rounded-tr-3xl"></span>
+                    <span class="pointer-events-none absolute -bottom-[1px] -left-[1px] w-8 h-8 border-b-2 border-l-2 border-terracotta-500/65 rounded-bl-3xl"></span>
+
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-50 dark:bg-terracotta-700/25 border border-terracotta-200/80 dark:border-terracotta-700/50 text-xs font-mono text-terracotta-700 dark:text-terracotta-300 mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-terracotta-500"></span>
+                        ABOUT NoDiff
+                    </div>
+
+                    <h2 data-i18n="aboutHeadline" class="text-2xl sm:text-3xl font-bold text-sand-900 dark:text-sand-50 mb-4 tracking-tight">
+                        消除資訊落差，讓每一次選擇都有憑據。
+                    </h2>
+                    <p data-i18n-html="aboutBody" class="text-sm sm:text-base text-sand-600 dark:text-sand-300 leading-relaxed mb-8">
+                        <strong class="text-sand-900 dark:text-sand-100">NoDiff</strong> 是一款專為高效率決策設計的資訊比對工具。我們將散落在論壇、評測與社群中的碎片化意見，轉化為結構一致的「方案資料卡」、透明客觀的「橫向比對矩陣」以及直指重點的「決策結論」，省去反覆切換分頁與整理筆記的負擔。
+                    </p>
+
+                    <!-- 核心特色 3 欄卡片 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-9">
+                        <div class="p-5 rounded-2xl bg-sand-100/80 dark:bg-sand-900/50 border border-sand-200/80 dark:border-sand-700/60">
+                            <div class="w-9 h-9 rounded-xl bg-terracotta-100 dark:bg-terracotta-700/30 text-terracotta-600 dark:text-terracotta-400 flex items-center justify-center mb-3 font-mono font-bold text-xs">01</div>
+                            <h3 data-i18n="feat01Title" class="text-sm font-bold text-sand-900 dark:text-sand-100 mb-1.5">標準化資料卡</h3>
+                            <p data-i18n="feat01Desc" class="text-xs text-sand-600 dark:text-sand-400 leading-relaxed">統一呈現核心指標、情緒評價比例與正負爭議觀點，讓不同方案能在同一基準下檢視。</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-sand-100/80 dark:bg-sand-900/50 border border-sand-200/80 dark:border-sand-700/60">
+                            <div class="w-9 h-9 rounded-xl bg-sage-100 dark:bg-sage-600/25 text-sage-600 dark:text-sage-400 flex items-center justify-center mb-3 font-mono font-bold text-xs">02</div>
+                            <h3 data-i18n="feat02Title" class="text-sm font-bold text-sand-900 dark:text-sand-100 mb-1.5">一頁式流暢比對</h3>
+                            <p data-i18n="feat02Desc" class="text-xs text-sand-600 dark:text-sand-400 leading-relaxed">頂部搜尋條件永久置頂，搭配左側動態樹狀目錄，點擊即可精準滑動至任一方案、比較表或結論。</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-sand-100/80 dark:bg-sand-900/50 border border-sand-200/80 dark:border-sand-700/60">
+                            <div class="w-9 h-9 rounded-xl bg-ochre-100 dark:bg-ochre-600/25 text-ochre-600 dark:text-ochre-400 flex items-center justify-center mb-3 font-mono font-bold text-xs">03</div>
+                            <h3 data-i18n="feat03Title" class="text-sm font-bold text-sand-900 dark:text-sand-100 mb-1.5">可追溯與一鍵匯出</h3>
+                            <p data-i18n="feat03Desc" class="text-xs text-sand-600 dark:text-sand-400 leading-relaxed">每張卡片皆標註樣本筆數與資料來源，並支援一鍵列印匯出排版俐落的 PDF 報告。</p>
+                        </div>
+                    </div>
+
+                    <button onclick="switchView('search')"
+                        class="px-5 py-2.5 rounded-xl bg-sand-800 hover:bg-terracotta-600 dark:bg-terracotta-500 dark:hover:bg-terracotta-400 text-sand-50 text-sm font-semibold transition-all inline-flex items-center gap-2">
+                        <span data-i18n="aboutCta">前往搜尋工作台</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         偏好設定彈窗 (點擊側邊欄齒輪圖示開啟)
+         ========================================================= -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sand-900/40 backdrop-blur-[2px]">
+        <div class="w-full max-w-md rounded-2xl bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700 shadow-card p-6 animate-fade-up">
+            <div class="flex items-center justify-between pb-3.5 border-b border-sand-200 dark:border-sand-700/70">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-terracotta-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <h3 data-i18n="settingsTitle" class="text-base font-bold text-sand-900 dark:text-sand-50">工作台偏好設定</h3>
+                </div>
+                <button onclick="toggleSettingsModal(false)" class="p-1.5 rounded-lg text-sand-500 hover:bg-sand-200/70 dark:hover:bg-sand-800 transition-colors" aria-label="關閉設定">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="py-5 space-y-4 text-sm">
+                <!-- 新增：語言切換 LANGUAGE: CH / EN -->
+                <div class="flex items-center justify-between gap-4 pb-3.5 border-b border-sand-200/70 dark:border-sand-700/60">
+                    <div>
+                        <p class="font-mono font-semibold text-xs tracking-wider text-sand-800 dark:text-sand-100">LANGUAGE</p>
+                        <p data-i18n="settingLangDesc" class="text-xs text-sand-500 dark:text-sand-400 mt-0.5">切換介面顯示語言（中文 / English）</p>
+                    </div>
+                    <div class="inline-flex items-center p-0.5 rounded-xl border border-sand-300/80 dark:border-sand-700 bg-sand-100 dark:bg-sand-900/70 shrink-0" role="group" aria-label="Language Switch">
+                        <button id="lang-ch-btn" type="button" onclick="setLanguage('zh')"
+                            class="px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-all bg-sand-50 dark:bg-sand-800 text-terracotta-600 dark:text-terracotta-400 shadow-sm cursor-pointer">
+                            CH
+                        </button>
+                        <button id="lang-en-btn" type="button" onclick="setLanguage('en')"
+                            class="px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-all text-sand-500 dark:text-sand-400 hover:text-sand-800 dark:hover:text-sand-200 cursor-pointer">
+                            EN
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <p data-i18n="settingSampleTitle" class="font-medium text-sand-800 dark:text-sand-100">顯示資料來源樣本數</p>
+                        <p data-i18n="settingSampleDesc" class="text-xs text-sand-500 dark:text-sand-400">於評價圓餅圖下方呈現統計樣本筆數</p>
+                    </div>
+                    <input id="setting-show-sample" type="checkbox" checked onchange="applyDisplaySettings()" class="w-4 h-4 accent-terracotta-500 rounded cursor-pointer">
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <p data-i18n="settingGridTitle" class="font-medium text-sand-800 dark:text-sand-100">背景科技定位網格</p>
+                        <p data-i18n="settingGridDesc" class="text-xs text-sand-500 dark:text-sand-400">保持極淡點陣網格提升資訊對齊視覺</p>
+                    </div>
+                    <input id="setting-show-grid" type="checkbox" checked onchange="applyDisplaySettings()" class="w-4 h-4 accent-terracotta-500 rounded cursor-pointer">
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-sand-200 dark:border-sand-700/70 flex justify-end">
+                <button onclick="toggleSettingsModal(false)" data-i18n="btnDone" class="px-4 py-2 rounded-xl bg-sand-800 dark:bg-terracotta-500 text-sand-50 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer">
+                    完成
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 輕量提示訊息容器 (取代 alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================
+         互動邏輯與雙語假資料腳本
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           0. 雙語詞庫字典 (CH / EN)，保留 NoDiff 與 KNOW THE DIFF 不翻譯
+           ========================================================= */
+        const I18N = {
+            zh: {
+                pageTitle: 'NoDiff — 精準資訊比對工作台',
+                navAbout: '關於',
+                navSearch: '搜尋',
+                navPlans: '方案',
+                navNone: '無',
+                navCompare: '比較',
+                navConclusion: '結論',
+                labelCategory: '分類：',
+                catFinance: '金融',
+                catTech: '科技',
+                catGaming: '遊戲',
+                catBeauty: '美妝',
+                catNews: '時事',
+                catAcademic: '學術',
+                labelQuery: '搜尋：',
+                searchPlaceholder: '輸入欲比對的主題關鍵字...',
+                defaultQuery: '木質調 香水',
+                labelCount: '筆數：',
+                btnSearch: 'Search',
+                btnScanning: 'Scanning...',
+                collapseCriteria: '收合條件',
+                expandCriteria: '展開條件',
+                emptyTitle: '設定條件並點擊 Search，展開精準比對',
+                emptyDesc: 'NoDiff 將自動萃取多源口碑、量化核心指標、生成橫向方案比對表，並為您彙整可執行的決策結論。',
+                step01: '01 方案資料卡',
+                step02: '02 方案比對表',
+                step03: '03 綜合結論',
+                statusComplete: '檢索完成',
+                exportPdf: '匯出 PDF',
+                exportPng: '匯出 PNG',
+                exportFullPdf: '匯出 PDF 完整報告',
+                comparisonTitle: '方案比對表',
+                conclusionTitle: '結論：',
+                mobileOpenMenu: '開啟導覽選單',
+                aboutHeadline: '消除資訊落差，讓每一次選擇都有憑據。',
+                aboutBody: '<strong class="text-sand-900 dark:text-sand-100">NoDiff</strong> 是一款專為高效率決策設計的資訊比對工具。我們將散落在論壇、評測與社群中的碎片化意見，轉化為結構一致的「方案資料卡」、透明客觀的「橫向比對矩陣」以及直指重點的「決策結論」，省去反覆切換分頁與整理筆記的負擔。',
+                feat01Title: '標準化資料卡',
+                feat01Desc: '統一呈現核心指標、情緒評價比例與正負爭議觀點，讓不同方案能在同一基準下檢視。',
+                feat02Title: '一頁式流暢比對',
+                feat02Desc: '頂部搜尋條件永久置頂，搭配左側動態樹狀目錄，點擊即可精準滑動至任一方案、比較表或結論。',
+                feat03Title: '可追溯與一鍵匯出',
+                feat03Desc: '每張卡片皆標註樣本筆數與資料來源，並支援一鍵列印匯出排版俐落的 PDF 報告。',
+                aboutCta: '前往搜尋工作台',
+                settingsTitle: '工作台偏好設定',
+                settingLangDesc: '切換介面顯示語言（中文 / English）',
+                settingSampleTitle: '顯示資料來源樣本數',
+                settingSampleDesc: '於評價圓餅圖下方呈現統計樣本筆數',
+                settingGridTitle: '背景科技定位網格',
+                settingGridDesc: '保持極淡點陣網格提升資訊對齊視覺',
+                btnDone: '完成',
+                // 動態元件文字
+                planLabel: '方案',
+                planIntro: '方案介紹',
+                coreMetrics: '核心指標',
+                sentiment: '評價',
+                positiveRating: '正面評價',
+                samplePrefix: '樣本：',
+                sampleSuffix: ' 筆',
+                legendPos: '正面',
+                legendNeg: '負面',
+                legendNeu: '中立',
+                colPros: '正面',
+                colCons: '負面',
+                colControversy: '爭議',
+                dataSources: '資料來源',
+                tableMetricHeader: '指標',
+                tableRows: {
+                    signature: '代表香款',
+                    notes: '核心香調',
+                    price: '參考定價',
+                    longevity: '持香表現',
+                    projection: '擴香氣場',
+                    occasion: '適用場合',
+                    rating: '綜合口碑'
+                },
+                adviceLabel: '決策建議：',
+                adviceBody: '木質調香氛在不同體溫與濕度下的中後調轉折明顯，建議先於專櫃試香於手腕靜待 30 分鐘以上，確認尾韻貼膚度後再決定容量規格。',
+                // 提示與動態文案
+                toastDark: '已切換至暖夜深色模式',
+                toastLight: '已切換至溫潤淺色模式',
+                toastLangSwitched: '介面語言已切換為繁體中文',
+                toastNeedSearch: '請先點擊上方 Search 按鈕載入比對資料',
+                toastSearchError: '渲染過程發生異常，請重試',
+                toastPdfFull: '正在準備完整報告列印版面，請於視窗選擇「另存為 PDF」',
+                toastPdfError: '匯出 PDF 失敗，請稍後重試',
+                toastPngNoLib: '圖片擷取元件尚未載入，請確認網路連線後重試',
+                toastPngError: '匯出 PNG 時發生錯誤，請稍後再試',
+                metaPlansUnit: '筆方案',
+                loadingFmt: (cat, q, c) => `正在校準「${cat} / ${q}」的 ${c} 筆方案樣本與指標`,
+                toastSearchDone: (q, c) => `已精準比對 ${c} 筆「${q}」方案資料`,
+                toastSourcePreview: (title, name, tag) => `來源預覽：${title} — ${name}（${tag}）`,
+                toastCardPdf: (title) => `正在準備「${title}」方案卡 PDF 版面...`,
+                toastCardPngStart: (title) => `正在擷取「${title}」高解析 PNG 圖片...`,
+                toastCardPngDone: (safeName) => `已成功下載「NoDiff_${safeName}.png」`,
+                cardPdfTooltip: (title) => `匯出 ${title} 方案卡為 PDF`,
+                cardPngTooltip: (title) => `匯出 ${title} 方案卡為 PNG 圖片`,
+                conclusionSummary: (cat, q, count, names, topName, topRate) => `
+                    綜合本次針對「<strong class="text-sand-900 dark:text-sand-50">${cat} / ${q}</strong>」所萃取之
+                    <span class="font-mono font-semibold text-terracotta-600 dark:text-terracotta-400">${count}</span> 筆方案（${names}）交叉比對結果：
+                    整體好評率以 <strong class="text-sand-900 dark:text-sand-50">${topName}（${topRate}%）</strong> 位居首位，
+                    但各品牌在定價帶、擴香距離與場景定位上存在明確差異，建議依據您的日常使用情境擇一入手：
+                `
+            },
+            en: {
+                pageTitle: 'NoDiff — Precision Comparison Workbench',
+                navAbout: 'About',
+                navSearch: 'Search',
+                navPlans: 'Plans',
+                navNone: 'None',
+                navCompare: 'Compare',
+                navConclusion: 'Conclusion',
+                labelCategory: 'Category:',
+                catFinance: 'Finance',
+                catTech: 'Tech',
+                catGaming: 'Gaming',
+                catBeauty: 'Beauty',
+                catNews: 'News',
+                catAcademic: 'Academic',
+                labelQuery: 'Query:',
+                searchPlaceholder: 'Enter keywords to compare...',
+                defaultQuery: 'Woody Perfume',
+                labelCount: 'Count:',
+                btnSearch: 'Search',
+                btnScanning: 'Scanning...',
+                collapseCriteria: 'Collapse',
+                expandCriteria: 'Expand',
+                emptyTitle: 'Configure criteria and click Search to begin comparison',
+                emptyDesc: 'NoDiff automatically extracts multi-source reviews, quantifies core metrics, builds a side-by-side matrix, and synthesizes actionable conclusions.',
+                step01: '01 Plan Cards',
+                step02: '02 Comparison Matrix',
+                step03: '03 Conclusion',
+                statusComplete: 'Analysis Ready',
+                exportPdf: 'Export PDF',
+                exportPng: 'Export PNG',
+                exportFullPdf: 'Export Full PDF Report',
+                comparisonTitle: 'Plan Comparison Matrix',
+                conclusionTitle: 'Conclusion:',
+                mobileOpenMenu: 'Open Menu',
+                aboutHeadline: 'Eliminate information gaps. Make every choice evidence-based.',
+                aboutBody: '<strong class="text-sand-900 dark:text-sand-100">NoDiff</strong> is a precision comparison workbench engineered for high-efficiency decisions. We distill scattered forum threads, reviews, and community sentiment into standardized Plan Cards, a transparent Comparison Matrix, and clear Conclusions—saving you from endless tab switching.',
+                feat01Title: 'Standardized Cards',
+                feat01Desc: 'Uniformly presents core metrics, sentiment breakdown, and pros/cons/controversies on a single baseline.',
+                feat02Title: 'Single-Page Workflow',
+                feat02Desc: 'Persistent top search bar paired with a dynamic sidebar tree for smooth jumping across plans, matrix, and conclusion.',
+                feat03Title: 'Traceable & Exportable',
+                feat03Desc: 'Every card cites sample size and sources, with one-click export to clean PDF reports or high-res PNG cards.',
+                aboutCta: 'Go to Workbench',
+                settingsTitle: 'Workbench Settings',
+                settingLangDesc: 'Switch interface language (CH / EN)',
+                settingSampleTitle: 'Show Sample Size',
+                settingSampleDesc: 'Display total review samples beneath sentiment chart',
+                settingGridTitle: 'Tech Alignment Grid',
+                settingGridDesc: 'Keep subtle dot-grid backdrop for visual alignment',
+                btnDone: 'Done',
+                // Dynamic component labels
+                planLabel: 'Plan',
+                planIntro: 'Overview',
+                coreMetrics: 'Core Metrics',
+                sentiment: 'Sentiment',
+                positiveRating: 'Positive',
+                samplePrefix: 'Samples: ',
+                sampleSuffix: '',
+                legendPos: 'Pos',
+                legendNeg: 'Neg',
+                legendNeu: 'Neu',
+                colPros: 'Pros',
+                colCons: 'Cons',
+                colControversy: 'Controversies',
+                dataSources: 'Sources',
+                tableMetricHeader: 'Metric',
+                tableRows: {
+                    signature: 'Signature Scent',
+                    notes: 'Key Notes',
+                    price: 'Ref. Price',
+                    longevity: 'Longevity',
+                    projection: 'Projection',
+                    occasion: 'Occasions',
+                    rating: 'Overall Rating'
+                },
+                adviceLabel: 'Buying Advice:',
+                adviceBody: 'Woody fragrances evolve noticeably across skin chemistry and humidity. Test on your wrist in-store and wait at least 30 minutes to evaluate the dry-down before committing to a full bottle.',
+                // Toasts & dynamic templates
+                toastDark: 'Switched to Warm Dark Mode',
+                toastLight: 'Switched to Warm Light Mode',
+                toastLangSwitched: 'Language switched to English',
+                toastNeedSearch: 'Please click Search above to load comparison data first',
+                toastSearchError: 'An error occurred while rendering. Please try again.',
+                toastPdfFull: 'Preparing full PDF print layout — select "Save as PDF"',
+                toastPdfError: 'PDF export failed. Please try again later.',
+                toastPngNoLib: 'Image capture library not loaded. Check connection and retry.',
+                toastPngError: 'Error exporting PNG. Please try again later.',
+                metaPlansUnit: 'Plans',
+                loadingFmt: (cat, q, c) => `Calibrating ${c} plan samples & metrics for "${cat} / ${q}"`,
+                toastSearchDone: (q, c) => `Compared ${c} plans for "${q}"`,
+                toastSourcePreview: (title, name, tag) => `Source Preview: ${title} — ${name} (${tag})`,
+                toastCardPdf: (title) => `Preparing PDF print layout for "${title}" card...`,
+                toastCardPngStart: (title) => `Capturing high-res PNG for "${title}"...`,
+                toastCardPngDone: (safeName) => `Downloaded "NoDiff_${safeName}.png"`,
+                cardPdfTooltip: (title) => `Export ${title} card as PDF`,
+                cardPngTooltip: (title) => `Export ${title} card as PNG`,
+                conclusionSummary: (cat, q, count, names, topName, topRate) => `
+                    Based on cross-comparing <span class="font-mono font-semibold text-terracotta-600 dark:text-terracotta-400">${count}</span> plans (${names}) for
+                    "<strong class="text-sand-900 dark:text-sand-50">${cat} / ${q}</strong>":
+                    <strong class="text-sand-900 dark:text-sand-50">${topName} (${topRate}%)</strong> leads in overall positive sentiment,
+                    while each house differs distinctly in price tier, projection, and wear context. Choose according to your daily scenario:
+                `
+            }
+        };
+
+        // 分類 value 對應雙語顯示
+        const CATEGORY_LABELS = {
+            '金融': { zh: '金融', en: 'Finance' },
+            '科技': { zh: '科技', en: 'Tech' },
+            '遊戲': { zh: '遊戲', en: 'Gaming' },
+            '美妝': { zh: '美妝', en: 'Beauty' },
+            '時事': { zh: '時事', en: 'News' },
+            '學術': { zh: '學術', en: 'Academic' }
+        };
+
+        /* =========================================================
+           1. 假資料定義（雙語版：美妝 / 木質調 香水）
+           支援使用者選擇 2 ~ 4 筆動態生成卡片、側邊欄與比對表
+           ========================================================= */
+        const MOCK_PLANS_DB = [
+            {
+                id: 'plan-tom-ford',
+                shortTitle: 'Tom Ford',
+                sentiment: { positive: 88, negative: 7, neutral: 5, samples: 20 },
+                zh: {
+                    subtitle: 'Oud Wood 私人調香系列 烏木沉香',
+                    badge: '奢華沉穩代表',
+                    intro: '以珍稀沉香木、巴西花梨木與小豆蔻揭開序幕，揉合溫潤檀香、岩蘭草與零陵香豆。氣息深邃乾爽且不帶刺鼻煙燻感，展現高質感、略帶距離感的都會菁英氣場，是木質調領域最具辨識度的標竿之作。',
+                    metrics: [
+                        { label: '香氣層次感', score: 94 },
+                        { label: '持香表現', score: 86 },
+                        { label: '高級辨識度', score: 95 },
+                        { label: '日常實穿度', score: 78 },
+                        { label: '入手性價比', score: 58 }
+                    ],
+                    pros: [
+                        '木質與微甜辛香平衡極佳，尾韻溫潤貼膚且極具質感',
+                        '男女皆宜的中性調性，秋冬搭配大衣或正裝氣場突出',
+                        '雖為烏木主題卻無傳統中東沉香的厚重侵略感，接受度高'
+                    ],
+                    cons: [
+                        '專櫃定價偏高，大容量入手門檻較其他品牌明顯提高',
+                        '近年改版後部分資深香迷反映擴香距離與持久度略為收斂',
+                        '高溫潮濕的夏季日間使用可能顯得稍有份量'
+                    ],
+                    controversies: [
+                        '「新版 vs 舊版」留香時間落差常在社群引發兩極討論',
+                        '香調中帶有微弱藥感與辛辣前調，初聞評價容易呈現分化'
+                    ],
+                    sources: [
+                        { name: 'PTT Perfume 板', tag: '深度評測' },
+                        { name: 'Fragrantica 社群', tag: '評分 4.38/5' },
+                        { name: 'Dcard 美妝香氛', tag: '討論串 8 篇' },
+                        { name: 'YouTube 香評頻道', tag: '盲測實錄' }
+                    ],
+                    tableData: {
+                        signature: 'Oud Wood 烏木沉香',
+                        notes: '烏木、小豆蔻、檀香木、岩蘭草',
+                        price: 'NT$ 9,500 / 50ml',
+                        longevity: '6 – 8 小時',
+                        projection: '中上（前 2 小時明顯）',
+                        occasion: '正式商務、晚宴、秋冬約會',
+                        rating: '88% 好評 (20筆)'
+                    },
+                    scenario: {
+                        tag: '氣場與辨識度首選',
+                        desc: '預算充裕且重視正式場合存在感，追求沉穩奢華與高質感尾韻者。'
+                    }
+                },
+                en: {
+                    subtitle: 'Oud Wood Private Blend Eau de Parfum',
+                    badge: 'Luxury Signature',
+                    intro: 'Opens with rare oud wood, Brazilian rosewood, and cardamom, blending into warm sandalwood, vetiver, and tonka bean. Dry, refined, and free of harsh smokiness, it projects poised urban sophistication as a benchmark woody fragrance.',
+                    metrics: [
+                        { label: 'Scent Complexity', score: 94 },
+                        { label: 'Longevity', score: 86 },
+                        { label: 'Distinctiveness', score: 95 },
+                        { label: 'Daily Wearability', score: 78 },
+                        { label: 'Value for Money', score: 58 }
+                    ],
+                    pros: [
+                        'Exquisite balance of dry woods and subtle spice with a smooth, skin-hugging dry-down',
+                        'Versatile unisex profile that elevates tailored coats and formal attire in fall/winter',
+                        'Approachable take on oud without the heavy, polarizing edge of traditional styles'
+                    ],
+                    cons: [
+                        'Premium retail pricing creates a noticeably higher barrier for full-size bottles',
+                        'Some enthusiasts report softer projection and longevity in recent reformulated batches',
+                        'Can feel slightly dense during hot and humid summer daytime wear'
+                    ],
+                    controversies: [
+                        'Debates over vintage vs. reformulated batch longevity frequently split fragrance forums',
+                        'The faint medicinal and spicy opening elicits polarized first impressions'
+                    ],
+                    sources: [
+                        { name: 'PTT Perfume Board', tag: 'In-depth Review' },
+                        { name: 'Fragrantica', tag: 'Rated 4.38/5' },
+                        { name: 'Dcard Beauty', tag: '8 Threads' },
+                        { name: 'YouTube Fragrance', tag: 'Blind Test' }
+                    ],
+                    tableData: {
+                        signature: 'Oud Wood',
+                        notes: 'Oud, Cardamom, Sandalwood, Vetiver',
+                        price: 'NT$ 9,500 / 50ml',
+                        longevity: '6 – 8 hrs',
+                        projection: 'Med-High (first 2 hrs)',
+                        occasion: 'Business, Evening, Fall/Winter',
+                        rating: '88% Pos (20)'
+                    },
+                    scenario: {
+                        tag: 'Best for Presence',
+                        desc: 'Ideal for generous budgets seeking formal presence, quiet luxury, and a refined dry-down.'
+                    }
+                }
+            },
+            {
+                id: 'plan-aesop',
+                shortTitle: 'Aesop',
+                sentiment: { positive: 84, negative: 9, neutral: 7, samples: 25 },
+                zh: {
+                    subtitle: 'Hwyl 熾香水',
+                    badge: '靜謐森林美學',
+                    intro: '靈感源自日本古老的羅漢柏森林與苔蘚寺廟，開場以煙燻百里香與柏樹拉出微涼霧氣，中後調轉為沉靜的乳香、雪松與橡木苔。彷彿雨後步入深山木屋，強調內斂、療癒與極簡生活哲學。',
+                    metrics: [
+                        { label: '香氣層次感', score: 89 },
+                        { label: '持香表現', score: 80 },
+                        { label: '高級辨識度', score: 91 },
+                        { label: '日常實穿度', score: 84 },
+                        { label: '入手性價比', score: 82 }
+                    ],
+                    pros: [
+                        '高度還原日式檜木與濕潤苔蘚氣息，情緒安定與療癒感極強',
+                        '定價在沙龍木質香中相對親民，包裝與品牌美學一致度高',
+                        '極少撞香，散發低調知性的文藝氛圍而不張揚'
+                    ],
+                    cons: [
+                        '前調的煙燻與草本苦味較明顯，需要 15 分鐘過渡才會柔和',
+                        '整體屬於貼膚型擴香，偏好高存在感香氛者可能覺得偏淡'
+                    ],
+                    controversies: [
+                        '部分非木質調愛好者認為前調接近「廟宇線香」或「防蚊檜木油」',
+                        '在悶熱環境下煙燻感會被放大，是否適合四季使用意見不一'
+                    ],
+                    sources: [
+                        { name: 'Dcard 香氛版', tag: '實穿心得' },
+                        { name: 'PTT Perfume 板', tag: '木質推薦' },
+                        { name: 'Reddit r/fragrance', tag: '海外口碑' },
+                        { name: '小紅書香氛筆記', tag: '精選 12 篇' }
+                    ],
+                    tableData: {
+                        signature: 'Hwyl 熾香水',
+                        notes: '柏樹、乳香、煙燻百里香、橡木苔',
+                        price: 'NT$ 4,200 / 50ml',
+                        longevity: '5 – 7 小時',
+                        projection: '中低（溫柔貼膚）',
+                        occasion: '日常通勤、藝文展覽、獨處放鬆',
+                        rating: '84% 好評 (25筆)'
+                    },
+                    scenario: {
+                        tag: '靜謐療癒與高性價比',
+                        desc: '偏好日式檜木森林氛圍、重視情緒安定感與低調不撞香的文藝風格者。'
+                    }
+                },
+                en: {
+                    subtitle: 'Hwyl Eau de Parfum',
+                    badge: 'Serene Forest',
+                    intro: 'Inspired by ancient Japanese hinoki forests and moss temples. Opens with smoky thyme and cypress mist before settling into tranquil frankincense, cedar, and oakmoss—evoking a quiet wooden cabin after rain with meditative minimalism.',
+                    metrics: [
+                        { label: 'Scent Complexity', score: 89 },
+                        { label: 'Longevity', score: 80 },
+                        { label: 'Distinctiveness', score: 91 },
+                        { label: 'Daily Wearability', score: 84 },
+                        { label: 'Value for Money', score: 82 }
+                    ],
+                    pros: [
+                        'Authentic hinoki cypress and damp moss accord offering a deeply calming, grounding aura',
+                        'Accessible pricing among niche woody scents with cohesive minimalist aesthetics',
+                        'Rarely duplicated in crowds, projecting understated intellectual charm'
+                    ],
+                    cons: [
+                        'Smoky, herbal-bitter opening takes about 15 minutes to soften into its cozy heart',
+                        'Intimate skin-scent projection may feel too subtle for fans of bold sillage'
+                    ],
+                    controversies: [
+                        'Non-woody wearers sometimes compare the opening to temple incense or cypress oil',
+                        'Smokiness amplifies in humid heat, dividing opinions on four-season versatility'
+                    ],
+                    sources: [
+                        { name: 'Dcard Fragrance', tag: 'Wear Test' },
+                        { name: 'PTT Perfume Board', tag: 'Woody Pick' },
+                        { name: 'Reddit r/fragrance', tag: 'Global Reviews' },
+                        { name: 'Xiaohongshu Notes', tag: '12 Curated' }
+                    ],
+                    tableData: {
+                        signature: 'Hwyl EDP',
+                        notes: 'Cypress, Frankincense, Thyme, Oakmoss',
+                        price: 'NT$ 4,200 / 50ml',
+                        longevity: '5 – 7 hrs',
+                        projection: 'Low-Med (Intimate)',
+                        occasion: 'Commute, Galleries, Quiet Time',
+                        rating: '84% Pos (25)'
+                    },
+                    scenario: {
+                        tag: 'Best Value & Calm',
+                        desc: 'For lovers of hinoki forest tranquility, grounding aura, and understated non-mainstream style.'
+                    }
+                }
+            },
+            {
+                id: 'plan-byredo',
+                shortTitle: 'Byredo',
+                sentiment: { positive: 81, negative: 11, neutral: 8, samples: 18 },
+                zh: {
+                    subtitle: 'Super Cedar 北國之春',
+                    badge: '現代極簡木質',
+                    intro: '向記憶中的鉛筆木屑與北歐木造家具致敬。以清透的玫瑰花瓣輕點開場，迅速切入乾淨俐落的維吉尼亞雪松核心，並以絲滑白麝香與海地岩蘭草收尾，呈現零負擔、現代摩登的潔淨木質調。',
+                    metrics: [
+                        { label: '香氣層次感', score: 81 },
+                        { label: '持香表現', score: 68 },
+                        { label: '高級辨識度', score: 85 },
+                        { label: '日常實穿度', score: 95 },
+                        { label: '入手性價比', score: 74 }
+                    ],
+                    pros: [
+                        '四季皆宜、極度乾淨俐落，是木質調新手最不容易踩雷的入門首選',
+                        '絲滑麝香中和了雪松的乾燥稜角，辦公室與密閉空間接受度極高',
+                        '非常適合與其他花香或柑橘調香水疊噴，百搭性出色'
+                    ],
+                    cons: [
+                        '留香時間普遍偏短（約 4–5 小時），外出整天多需補噴',
+                        '氣味結構偏線性極簡，資深玩家可能覺得變化度不夠豐富'
+                    ],
+                    controversies: [
+                        '「削鉛筆屑味」的直白印象有人覺得懷舊高級，也有人認為過於單調',
+                        '以淡香精（EDP）規格而言，持香力與售價比例常受到討論'
+                    ],
+                    sources: [
+                        { name: 'Fragrantica 社群', tag: '評分 4.12/5' },
+                        { name: 'PTT Perfume 板', tag: '新手木質榜' },
+                        { name: 'Dcard 美妝板', tag: '疊香攻略' },
+                        { name: 'GQ 風格評測', tag: '年度推薦' }
+                    ],
+                    tableData: {
+                        signature: 'Super Cedar 北國之春',
+                        notes: '玫瑰花瓣、維吉尼亞雪松、白麝香',
+                        price: 'NT$ 5,600 / 50ml',
+                        longevity: '4 – 5 小時',
+                        projection: '輕柔（乾淨偽體香）',
+                        occasion: '四季通勤、辦公室、休閒約會',
+                        rating: '81% 好評 (18筆)'
+                    },
+                    scenario: {
+                        tag: '日常通勤與新手入門',
+                        desc: '需要四季百搭、乾淨無壓力的辦公室木質香，或習慣與其他香調疊噴者。'
+                    }
+                },
+                en: {
+                    subtitle: 'Super Cedar Eau de Parfum',
+                    badge: 'Modern Minimalist',
+                    intro: 'An ode to nostalgic pencil shavings and Nordic timber interiors. Opens with a sheer touch of rose petals before transitioning into crisp Virginia cedarwood, silky white musk, and Haitian vetiver for an effortless, clean woody trail.',
+                    metrics: [
+                        { label: 'Scent Complexity', score: 81 },
+                        { label: 'Longevity', score: 68 },
+                        { label: 'Distinctiveness', score: 85 },
+                        { label: 'Daily Wearability', score: 95 },
+                        { label: 'Value for Money', score: 74 }
+                    ],
+                    pros: [
+                        'Crisp, all-season versatility makes it the safest crowd-pleasing entry into woody scents',
+                        'Silky musk smooths sharp cedar edges—ideal for offices and close indoor spaces',
+                        'Layers effortlessly with floral or citrus fragrances for custom daily pairings'
+                    ],
+                    cons: [
+                        'Relatively short longevity (4–5 hours), often requiring a midday touch-up',
+                        'Linear, minimalist progression may feel overly simple to seasoned collectors'
+                    ],
+                    controversies: [
+                        'The literal "pencil shavings" vibe feels nostalgically chic to some, yet plain to others',
+                        'Longevity-to-price ratio for an EDP concentration is frequently debated'
+                    ],
+                    sources: [
+                        { name: 'Fragrantica', tag: 'Rated 4.12/5' },
+                        { name: 'PTT Perfume Board', tag: 'Beginner Pick' },
+                        { name: 'Dcard Beauty', tag: 'Layering Guide' },
+                        { name: 'GQ Style Review', tag: 'Annual Edit' }
+                    ],
+                    tableData: {
+                        signature: 'Super Cedar',
+                        notes: 'Rose Petals, Virginia Cedar, White Musk',
+                        price: 'NT$ 5,600 / 50ml',
+                        longevity: '4 – 5 hrs',
+                        projection: 'Light (Clean Skin)',
+                        occasion: 'All-Season, Office, Casual',
+                        rating: '81% Pos (18)'
+                    },
+                    scenario: {
+                        tag: 'Best Daily & Entry',
+                        desc: 'Built for effortless all-season office wear, woody newcomers, and creative scent layering.'
+                    }
+                }
+            },
+            {
+                id: 'plan-le-labo',
+                shortTitle: 'Le Labo',
+                sentiment: { positive: 79, negative: 14, neutral: 7, samples: 30 },
+                zh: {
+                    subtitle: 'Santal 33 檀香 33',
+                    badge: '潮流指標木質',
+                    intro: '結合澳洲檀香木、雪松、小豆蔻、紫羅蘭與紙莎草皮革氣息，打造出宛如美國西部營火與精品旅宿交織的鮮明風格。線條俐落乾脆，具備極強的記憶點與時尚潮流辨識度。',
+                    metrics: [
+                        { label: '香氣層次感', score: 87 },
+                        { label: '持香表現', score: 92 },
+                        { label: '高級辨識度', score: 96 },
+                        { label: '日常實穿度', score: 80 },
+                        { label: '入手性價比', score: 66 }
+                    ],
+                    pros: [
+                        '持香度與擴散力表現頂尖，噴灑在衣物上可延續至隔日',
+                        '極具現代設計感與都會時尚氣息，客製化瓶標體驗加分',
+                        '皮革與乾燥紙莎草結合出獨特的中性冷冽魅力'
+                    ],
+                    cons: [
+                        '近年熱度極高，在都會區與精品街頭較容易遇到同款撞香',
+                        '小豆蔻與紙莎草組合對部分嗅覺敏感者略顯銳利'
+                    ],
+                    controversies: [
+                        '著名的「醃黃瓜（Pickle）」聯想因個人嗅覺受體差異而兩極分化',
+                        '是否過度主流化而失去小眾沙龍定位，在香氛圈討論熱烈'
+                    ],
+                    sources: [
+                        { name: 'Reddit r/fragrance', tag: '熱門話題' },
+                        { name: 'PTT Perfume 板', tag: '撞香討論' },
+                        { name: 'Fragrantica 社群', tag: '評分 4.08/5' },
+                        { name: 'Vogue 香氛特輯', tag: '編輯精選' }
+                    ],
+                    tableData: {
+                        signature: 'Santal 33 檀香 33',
+                        notes: '澳洲檀香、紙莎草、皮革、小豆蔻',
+                        price: 'NT$ 7,450 / 50ml',
+                        longevity: '8 – 10 小時',
+                        projection: '中高（存在感強烈）',
+                        occasion: '時尚聚會、展演活動、街頭穿搭',
+                        rating: '79% 好評 (30筆)'
+                    },
+                    scenario: {
+                        tag: '極致持香與潮流個性',
+                        desc: '注重全天候持久留香與鮮明時尚記憶點，喜愛冷冽皮革檀木氣息者。'
+                    }
+                },
+                en: {
+                    subtitle: 'Santal 33 Eau de Parfum',
+                    badge: 'Iconic Trendsetter',
+                    intro: 'Blends Australian sandalwood, cedar, cardamom, violet, and papyrus leather to conjure open-fire warmth and boutique hotel chic. Crisp, assertive, and unmistakably memorable with iconic urban appeal.',
+                    metrics: [
+                        { label: 'Scent Complexity', score: 87 },
+                        { label: 'Longevity', score: 92 },
+                        { label: 'Distinctiveness', score: 96 },
+                        { label: 'Daily Wearability', score: 80 },
+                        { label: 'Value for Money', score: 66 }
+                    ],
+                    pros: [
+                        'Standout longevity and strong sillage that lingers on fabrics into the next day',
+                        'Distinctive contemporary edge enhanced by customizable apothecary bottle labels',
+                        'Dry papyrus and leather accord creates a sharp, effortlessly cool unisex signature'
+                    ],
+                    cons: [
+                        'High popularity increases the odds of smelling identical to others in urban hotspots',
+                        'Cardamom and papyrus combo can register as slightly sharp to sensitive noses'
+                    ],
+                    controversies: [
+                        'The famous "dill pickle" association polarizes wearers depending on scent perception',
+                        'Heated discussions over whether mainstream popularity diluted its niche identity'
+                    ],
+                    sources: [
+                        { name: 'Reddit r/fragrance', tag: 'Trending' },
+                        { name: 'PTT Perfume Board', tag: 'Popularity' },
+                        { name: 'Fragrantica', tag: 'Rated 4.08/5' },
+                        { name: 'Vogue Fragrance', tag: 'Editor Pick' }
+                    ],
+                    tableData: {
+                        signature: 'Santal 33',
+                        notes: 'Sandalwood, Papyrus, Leather, Cardamom',
+                        price: 'NT$ 7,450 / 50ml',
+                        longevity: '8 – 10 hrs',
+                        projection: 'Med-High (Strong)',
+                        occasion: 'Fashion Events, Street Style',
+                        rating: '79% Pos (30)'
+                    },
+                    scenario: {
+                        tag: 'Best Longevity & Edge',
+                        desc: 'Ideal for all-day staying power, unmistakable fashion presence, and crisp leather-sandalwood flair.'
+                    }
+                }
+            }
+        ];
+
+        /* =========================================================
+           2. 應用程式狀態管理
+           ========================================================= */
+        const appState = {
+            lang: 'zh',                  // 'zh' | 'en'
+            currentView: 'search',       // 'search' | 'about'
+            sidebarOpen: window.innerWidth >= 768,
+            searchSubmenuOpen: true,
+            plansSubmenuOpen: true,
+            hasSearched: false,
+            activePlans: [],
+            activeCategory: '美妝',
+            activeQuery: '木質調 香水',
+            showSamples: true
+        };
+
+        /**
+         * 取得目前語言字典
+         */
+        function t(key) {
+            return (I18N[appState.lang] && I18N[appState.lang][key] !== undefined)
+                ? I18N[appState.lang][key]
+                : I18N.zh[key];
+        }
+
+        /**
+         * 取得分類在目前語言下的顯示名稱
+         */
+        function getCategoryLabel(rawCategory) {
+            return CATEGORY_LABELS[rawCategory] ? CATEGORY_LABELS[rawCategory][appState.lang] : rawCategory;
+        }
+
+        /* =========================================================
+           3. 初始化、主題與語言控制
+           ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                // 初始化 Radio 勾選視覺（呈現設計稿的綠色小勾）
+                updateCategoryRadioVisuals();
+                document.querySelectorAll('input[name="category"]').forEach(input => {
+                    input.addEventListener('change', updateCategoryRadioVisuals);
+                });
+
+                // 檢查先前儲存的主題偏好
+                const savedTheme = localStorage.getItem('nodiff-theme');
+                if (savedTheme === 'dark') {
+                    setTheme('dark', false);
+                } else {
+                    setTheme('light', false);
+                }
+
+                // 檢查先前儲存的語言偏好
+                const savedLang = localStorage.getItem('nodiff-lang');
+                setLanguage(savedLang === 'en' ? 'en' : 'zh', false);
+
+                // 依據螢幕寬度初始化側邊欄狀態
+                syncSidebarLayout();
+
+                // 監聽視窗捲動以同步側邊欄高亮項目 (Scrollspy)
+                window.addEventListener('scroll', handleScrollSpy, { passive: true });
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth >= 768) {
+                        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+                    }
+                });
+            } catch (err) {
+                console.error('NoDiff 初始化發生錯誤:', err);
+            }
+        });
+
+        /**
+         * 切換全站語言（CH / EN），自動更新靜態與動態區塊（保留 NoDiff 與 KNOW THE DIFF）
+         */
+        function setLanguage(lang, notify = true) {
+            const targetLang = lang === 'en' ? 'en' : 'zh';
+            const prevLang = appState.lang;
+            appState.lang = targetLang;
+            localStorage.setItem('nodiff-lang', targetLang);
+
+            // 更新 HTML lang 屬性與頁面標題
+            document.documentElement.lang = targetLang === 'en' ? 'en' : 'zh-Hant';
+            document.title = t('pageTitle');
+
+            // 更新設定彈窗中 CH / EN 分段按鈕視覺
+            const chBtn = document.getElementById('lang-ch-btn');
+            const enBtn = document.getElementById('lang-en-btn');
+            const activeTab = ['bg-sand-50', 'dark:bg-sand-800', 'text-terracotta-600', 'dark:text-terracotta-400', 'shadow-sm'];
+            const inactiveTab = ['text-sand-500', 'dark:text-sand-400'];
+
+            if (chBtn && enBtn) {
+                if (targetLang === 'zh') {
+                    chBtn.classList.add(...activeTab);
+                    chBtn.classList.remove(...inactiveTab);
+                    enBtn.classList.remove(...activeTab);
+                    enBtn.classList.add(...inactiveTab);
+                } else {
+                    enBtn.classList.add(...activeTab);
+                    enBtn.classList.remove(...inactiveTab);
+                    chBtn.classList.remove(...activeTab);
+                    chBtn.classList.add(...inactiveTab);
+                }
+            }
+
+            // 若搜尋欄仍是預設關鍵字，隨語言自然切換預設查詢字
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                const trimmed = searchInput.value.trim();
+                if (trimmed === I18N.zh.defaultQuery || trimmed === I18N.en.defaultQuery || trimmed === '') {
+                    searchInput.value = t('defaultQuery');
+                }
+            }
+            if (appState.activeQuery === I18N.zh.defaultQuery || appState.activeQuery === I18N.en.defaultQuery) {
+                appState.activeQuery = t('defaultQuery');
+            }
+
+            // 套用所有靜態 data-i18n 文字與 placeholder
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const val = t(key);
+                if (typeof val === 'string') {
+                    el.textContent = val;
+                }
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.getAttribute('data-i18n-html');
+                const val = t(key);
+                if (typeof val === 'string') {
+                    el.innerHTML = val;
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                const val = t(key);
+                if (typeof val === 'string') {
+                    el.setAttribute('placeholder', val);
+                }
+            });
+
+            // 更新行動端條件折疊鈕文字
+            const collapseBtn = document.getElementById('mobile-header-collapse-btn');
+            if (collapseBtn) {
+                collapseBtn.textContent = isMobileSearchCompact ? t('expandCriteria') : t('collapseCriteria');
+            }
+
+            // 若已經搜尋過，即時以新語言重新渲染卡片、比對表、結論與報告標籤
+            if (appState.hasSearched && appState.activePlans.length > 0) {
+                const catLabel = getCategoryLabel(appState.activeCategory);
+                document.getElementById('report-meta-badge').textContent =
+                    `${catLabel} · ${appState.activeQuery} · ${appState.activePlans.length} ${t('metaPlansUnit')}`;
+                renderSidebarPlans(appState.activePlans);
+                renderPlanCards(appState.activePlans);
+                renderComparisonTable(appState.activePlans);
+                renderConclusion(appState.activePlans, appState.activeCategory, appState.activeQuery);
+                handleScrollSpy();
+            } else {
+                renderSidebarPlans([]);
+            }
+
+            if (notify && prevLang !== targetLang) {
+                showToast(t('toastLangSwitched'));
+            }
+        }
+
+        /**
+         * 更新分類單選圓點樣式（選中時顯示精準鼠尾草綠勾勾）
+         */
+        function updateCategoryRadioVisuals() {
+            document.querySelectorAll('.category-pill').forEach(label => {
+                const input = label.querySelector('input[type="radio"]');
+                const dot = label.querySelector('.radio-dot');
+                if (input.checked) {
+                    dot.classList.add('border-sage-500', 'bg-sage-500', 'text-white');
+                    dot.classList.remove('border-sand-400/70');
+                    dot.innerHTML = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                } else {
+                    dot.classList.remove('border-sage-500', 'bg-sage-500', 'text-white');
+                    dot.classList.add('border-sand-400/70');
+                    dot.innerHTML = '';
+                }
+            });
+        }
+
+        /**
+         * 切換淺色 / 深色模式
+         */
+        function setTheme(mode, notify = true) {
+            const html = document.documentElement;
+            const lightBtn = document.getElementById('theme-light-btn');
+            const darkBtn = document.getElementById('theme-dark-btn');
+
+            if (mode === 'dark') {
+                html.classList.add('dark');
+                localStorage.setItem('nodiff-theme', 'dark');
+                lightBtn.classList.remove('bg-sand-50', 'shadow-sm', 'text-terracotta-600');
+                lightBtn.classList.add('text-sand-400');
+                darkBtn.classList.add('bg-sand-800', 'shadow-sm', 'text-terracotta-400');
+                darkBtn.classList.remove('text-sand-500');
+            } else {
+                html.classList.remove('dark');
+                localStorage.setItem('nodiff-theme', 'light');
+                lightBtn.classList.add('bg-sand-50', 'shadow-sm', 'text-terracotta-600');
+                lightBtn.classList.remove('text-sand-400');
+                darkBtn.classList.remove('bg-sand-800', 'shadow-sm', 'text-terracotta-400');
+                darkBtn.classList.add('text-sand-500');
+            }
+
+            if (notify) {
+                showToast(mode === 'dark' ? t('toastDark') : t('toastLight'));
+            }
+        }
+
+        /* =========================================================
+           4. 側邊欄展開 / 收合 與 樹狀導覽控制
+           ========================================================= */
+        function toggleSidebar(forceState) {
+            appState.sidebarOpen = typeof forceState === 'boolean' ? forceState : !appState.sidebarOpen;
+            syncSidebarLayout();
+        }
+
+        function syncSidebarLayout() {
+            const sidebar = document.getElementById('sidebar');
+            const mainWrapper = document.getElementById('main-wrapper');
+            const reopenBtn = document.getElementById('reopen-sidebar-btn');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            const isMobile = window.innerWidth < 768;
+
+            if (appState.sidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                reopenBtn.classList.add('hidden');
+                if (isMobile) {
+                    backdrop.classList.remove('hidden');
+                } else {
+                    mainWrapper.classList.add('md:ml-64');
+                    backdrop.classList.add('hidden');
+                }
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.remove('translate-x-0');
+                mainWrapper.classList.remove('md:ml-64');
+                backdrop.classList.add('hidden');
+                // 桌機模式收合時顯示左上角展開按鈕
+                reopenBtn.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * 切換主視圖：關於 vs 搜尋
+         */
+        function switchView(view) {
+            appState.currentView = view;
+            const searchView = document.getElementById('view-search');
+            const aboutView = document.getElementById('view-about');
+            const navAbout = document.getElementById('nav-about');
+            const navSearch = document.getElementById('nav-search');
+
+            const activeClasses = ['bg-sand-50', 'dark:bg-sand-800/90', 'text-sand-900', 'dark:text-sand-50', 'border', 'border-sand-200/90', 'dark:border-sand-700/80', 'font-semibold', 'shadow-xs'];
+            const inactiveClasses = ['text-sand-700', 'dark:text-sand-300', 'font-medium', 'border-transparent'];
+
+            if (view === 'about') {
+                searchView.classList.add('hidden');
+                aboutView.classList.remove('hidden');
+                navAbout.classList.add(...activeClasses);
+                navAbout.classList.remove(...inactiveClasses);
+                navSearch.classList.remove(...activeClasses);
+                navSearch.classList.add(...inactiveClasses);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                aboutView.classList.add('hidden');
+                searchView.classList.remove('hidden');
+                navSearch.classList.add(...activeClasses);
+                navSearch.classList.remove(...inactiveClasses);
+                navAbout.classList.remove(...activeClasses);
+                navAbout.classList.add(...inactiveClasses);
+            }
+
+            if (window.innerWidth < 768) {
+                toggleSidebar(false);
+            }
+        }
+
+        /**
+         * 點擊側邊欄「搜尋」：若在關於頁則切換回搜尋並展開；若已在搜尋頁則切換展開／收合子選單
+         */
+        function handleSearchNavClick() {
+            if (appState.currentView !== 'search') {
+                switchView('search');
+                appState.searchSubmenuOpen = true;
+            } else {
+                appState.searchSubmenuOpen = !appState.searchSubmenuOpen;
+            }
+            updateSubmenuVisuals();
+        }
+
+        /**
+         * 點擊側邊欄「方案」：展開或收合動態方案標題
+         */
+        function togglePlansSubmenu() {
+            if (appState.currentView !== 'search') {
+                switchView('search');
+            }
+            appState.plansSubmenuOpen = !appState.plansSubmenuOpen;
+            updateSubmenuVisuals();
+        }
+
+        function updateSubmenuVisuals() {
+            const subSearch = document.getElementById('submenu-search');
+            const caretSearch = document.getElementById('caret-search');
+            const subPlans = document.getElementById('submenu-plans');
+            const caretPlans = document.getElementById('caret-plans');
+
+            if (appState.searchSubmenuOpen) {
+                subSearch.classList.remove('hidden');
+                caretSearch.classList.remove('-rotate-90');
+            } else {
+                subSearch.classList.add('hidden');
+                caretSearch.classList.add('-rotate-90');
+            }
+
+            if (appState.plansSubmenuOpen) {
+                subPlans.classList.remove('hidden');
+                caretPlans.classList.remove('-rotate-90');
+            } else {
+                subPlans.classList.add('hidden');
+                caretPlans.classList.add('-rotate-90');
+            }
+        }
+
+        /**
+         * 平滑捲動至指定區塊（方案卡、比對表、結論）
+         */
+        function scrollToSection(elementId) {
+            if (appState.currentView !== 'search') {
+                switchView('search');
+            }
+
+            if (!appState.hasSearched) {
+                showToast(t('toastNeedSearch'));
+                return;
+            }
+
+            const target = document.getElementById(elementId);
+            if (target) {
+                const headerHeight = document.getElementById('sticky-search-header').offsetHeight || 160;
+                const y = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                highlightSidebarItem(elementId);
+            }
+
+            if (window.innerWidth < 768) {
+                toggleSidebar(false);
+            }
+        }
+
+        /* =========================================================
+           5. 搜尋觸發與動態渲染假資料（圖二、圖三、圖四）
+           ========================================================= */
+        function handleSearchSubmit(event) {
+            event.preventDefault();
+
+            try {
+                const categoryInput = document.querySelector('input[name="category"]:checked');
+                const queryInput = document.getElementById('search-input');
+                const countSelect = document.getElementById('count-select');
+
+                const selectedCategory = categoryInput ? categoryInput.value : '美妝';
+                const queryText = queryInput.value.trim() || t('defaultQuery');
+                const count = Math.min(Math.max(parseInt(countSelect.value, 10) || 3, 2), MOCK_PLANS_DB.length);
+
+                appState.activeCategory = selectedCategory;
+                appState.activeQuery = queryText;
+                appState.activePlans = MOCK_PLANS_DB.slice(0, count);
+
+                const catLabel = getCategoryLabel(selectedCategory);
+
+                // 啟動精準瞄準過場動畫
+                const scopeIcon = document.getElementById('scope-icon');
+                const searchBtnLabel = document.getElementById('search-btn-label');
+                const emptyState = document.getElementById('empty-state');
+                const loadingState = document.getElementById('loading-state');
+                const resultsContainer = document.getElementById('results-container');
+                const loadingDesc = document.getElementById('loading-desc');
+
+                scopeIcon.classList.add('animate-scope-lock');
+                searchBtnLabel.textContent = t('btnScanning');
+                loadingDesc.textContent = t('loadingFmt')(catLabel, queryText, count);
+
+                emptyState.classList.add('hidden');
+                resultsContainer.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+
+                // 模擬極速分析（520ms）後呈現完整一頁式比對報告
+                setTimeout(() => {
+                    scopeIcon.classList.remove('animate-scope-lock');
+                    searchBtnLabel.textContent = t('btnSearch');
+                    loadingState.classList.add('hidden');
+                    resultsContainer.classList.remove('hidden');
+
+                    appState.hasSearched = true;
+                    appState.searchSubmenuOpen = true;
+                    appState.plansSubmenuOpen = true;
+                    updateSubmenuVisuals();
+
+                    // 更新報告元資訊
+                    document.getElementById('report-meta-badge').textContent = `${getCategoryLabel(selectedCategory)} · ${queryText} · ${count} ${t('metaPlansUnit')}`;
+                    const now = new Date();
+                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    document.getElementById('report-timestamp').textContent = `SYNC ${timeStr}`;
+
+                    // 依序渲染側邊欄動態方案、圖二資料卡、圖三比對表、圖四結論
+                    renderSidebarPlans(appState.activePlans);
+                    renderPlanCards(appState.activePlans);
+                    renderComparisonTable(appState.activePlans);
+                    renderConclusion(appState.activePlans, selectedCategory, queryText);
+
+                    // 行動裝置顯示快速收合搜尋條件按鈕
+                    const collapseBtn = document.getElementById('mobile-header-collapse-btn');
+                    collapseBtn.classList.remove('hidden');
+                    collapseBtn.textContent = isMobileSearchCompact ? t('expandCriteria') : t('collapseCriteria');
+
+                    // 預設高亮第一個方案
+                    if (appState.activePlans.length > 0) {
+                        highlightSidebarItem(appState.activePlans[0].id);
+                    }
+
+                    showToast(t('toastSearchDone')(queryText, count));
+                }, 520);
+            } catch (err) {
+                console.error('搜尋渲染錯誤:', err);
+                showToast(t('toastSearchError'));
+            }
+        }
+
+        /**
+         * 動態更新左側 Sidebar「方案」底下的方案標題清單
+         */
+        function renderSidebarPlans(plans) {
+            const container = document.getElementById('submenu-plans');
+            const badge = document.getElementById('sidebar-plan-count');
+
+            if (!plans || plans.length === 0) {
+                badge.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="tree-branch py-1.5 px-2 text-xs italic text-sand-400 dark:text-sand-500 flex items-center gap-1.5">
+                        <span data-i18n="navNone">${t('navNone')}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            badge.textContent = plans.length;
+            badge.classList.remove('hidden');
+
+            container.innerHTML = plans.map((plan, idx) => `
+                <div class="tree-branch">
+                    <button id="sidebar-nav-${plan.id}" data-nav-target="${plan.id}" onclick="scrollToSection('${plan.id}')"
+                        class="sidebar-section-link w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium text-sand-600 dark:text-sand-300 hover:bg-sand-200/60 dark:hover:bg-sand-800/70 transition-colors text-left">
+                        <span class="truncate">${plan.shortTitle}</span>
+                        <span class="text-[10px] font-mono opacity-55 shrink-0">0${idx + 1}</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 生成評價圓餅圖 SVG（正面／負面／中立，中央顯示正面好評率）
+         */
+        function createSentimentDonutSVG(sentiment) {
+            const radius = 44;
+            const circumference = 2 * Math.PI * radius;
+
+            const posLen = (sentiment.positive / 100) * circumference;
+            const negLen = (sentiment.negative / 100) * circumference;
+            const neuLen = (sentiment.neutral / 100) * circumference;
+
+            const negOffset = -posLen;
+            const neuOffset = -(posLen + negLen);
+
+            return `
+                <div class="relative w-32 h-32 flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 112 112" aria-label="${t('sentiment')}">
+                        <!-- 底環 -->
+                        <circle cx="56" cy="56" r="${radius}" fill="none" stroke="currentColor" stroke-width="11"
+                            class="text-sand-200/70 dark:text-sand-800" />
+                        <!-- 正面 (鼠尾草綠) -->
+                        <circle cx="56" cy="56" r="${radius}" fill="none" stroke="#67846B" stroke-width="11"
+                            stroke-dasharray="${posLen.toFixed(2)} ${circumference.toFixed(2)}"
+                            stroke-dashoffset="0" stroke-linecap="butt" />
+                        <!-- 負面 (乾燥玫瑰磚紅) -->
+                        <circle cx="56" cy="56" r="${radius}" fill="none" stroke="#B46B5F" stroke-width="11"
+                            stroke-dasharray="${negLen.toFixed(2)} ${circumference.toFixed(2)}"
+                            stroke-dashoffset="${negOffset.toFixed(2)}" stroke-linecap="butt" />
+                        <!-- 中立 (暖沙灰) -->
+                        <circle cx="56" cy="56" r="${radius}" fill="none" stroke="#C7BEB2" stroke-width="11"
+                            stroke-dasharray="${neuLen.toFixed(2)} ${circumference.toFixed(2)}"
+                            stroke-dashoffset="${neuOffset.toFixed(2)}" stroke-linecap="butt" />
+                    </svg>
+                    <!-- 中央好評率數值框（呼應手繪稿圖二中央方框數字） -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span class="px-2 py-0.5 rounded-md bg-sand-50/95 dark:bg-[#26231F]/95 border border-sand-200/90 dark:border-sand-700 font-mono text-base font-bold text-sand-900 dark:text-sand-50 shadow-2xs leading-tight">
+                            ${sentiment.positive}%
+                        </span>
+                        <span class="text-[10px] font-medium text-sand-500 dark:text-sand-400 mt-1">${t('positiveRating')}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 渲染橫向方案比對表（對應圖三）
+         */
+        function renderComparisonTable(plans) {
+            const table = document.getElementById('comparison-table');
+            if (!table) return;
+
+            const rowLabels = t('tableRows');
+            const rows = [
+                { key: 'signature', label: rowLabels.signature },
+                { key: 'notes', label: rowLabels.notes },
+                { key: 'price', label: rowLabels.price },
+                { key: 'longevity', label: rowLabels.longevity },
+                { key: 'projection', label: rowLabels.projection },
+                { key: 'occasion', label: rowLabels.occasion },
+                { key: 'rating', label: rowLabels.rating }
+            ];
+
+            const theadHTML = `
+                <thead>
+                    <tr class="bg-sand-150/85 dark:bg-sand-800/80 border-b border-sand-200 dark:border-sand-700">
+                        <th class="px-5 py-3.5 text-xs font-bold tracking-wider text-sand-600 dark:text-sand-300 uppercase w-36 border-r border-sand-200/80 dark:border-sand-700/70">
+                            ${t('tableMetricHeader')}
+                        </th>
+                        ${plans.map((plan, idx) => `
+                            <th class="px-5 py-3.5 text-sm font-bold text-sand-900 dark:text-sand-50 border-r last:border-r-0 border-sand-200/80 dark:border-sand-700/70">
+                                <button type="button" onclick="scrollToSection('${plan.id}')" class="hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                                    <span>${plan.shortTitle}</span>
+                                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sand-200/70 dark:bg-sand-700 text-sand-600 dark:text-sand-300">0${idx + 1}</span>
+                                </button>
+                            </th>
+                        `).join('')}
+                    </tr>
+                </thead>
+            `;
+
+            const tbodyHTML = `
+                <tbody class="divide-y divide-sand-200/80 dark:divide-sand-700/70 text-xs sm:text-[13px]">
+                    ${rows.map(row => `
+                        <tr class="hover:bg-sand-100/65 dark:hover:bg-sand-800/45 transition-colors">
+                            <td class="px-5 py-3.5 font-semibold text-sand-700 dark:text-sand-300 bg-sand-100/45 dark:bg-sand-900/25 border-r border-sand-200/80 dark:border-sand-700/70 whitespace-nowrap">
+                                ${row.label}
+                            </td>
+                            ${plans.map(plan => {
+                                const localized = plan[appState.lang];
+                                return `
+                                    <td class="px-5 py-3.5 text-sand-700 dark:text-sand-200 border-r last:border-r-0 border-sand-200/80 dark:border-sand-700/70 leading-relaxed ${row.key === 'price' || row.key === 'rating' ? 'font-mono font-medium' : ''}">
+                                        ${row.key === 'rating'
+                                            ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sage-50 dark:bg-sage-600/20 text-sage-600 dark:text-sage-400 border border-sage-200/70 dark:border-sage-600/30">${localized.tableData[row.key]}</span>`
+                                            : localized.tableData[row.key]
+                                        }
+                                    </td>
+                                `;
+                            }).join('')}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+
+            table.innerHTML = theadHTML + tbodyHTML;
+        }
+
+        /**
+         * 渲染結論區塊（對應圖四）
+         */
+        function renderConclusion(plans, category, query) {
+            const container = document.getElementById('conclusion-content');
+            if (!container) return;
+
+            const sep = appState.lang === 'zh' ? '、' : ', ';
+            const names = plans.map(p => p.shortTitle).join(sep);
+            const topRated = [...plans].sort((a, b) => b.sentiment.positive - a.sentiment.positive)[0];
+            const catLabel = getCategoryLabel(category);
+
+            container.innerHTML = `
+                <p>
+                    ${t('conclusionSummary')(catLabel, query, plans.length, names, topRated.shortTitle, topRated.sentiment.positive)}
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 ${plans.length === 3 ? 'lg:grid-cols-3' : ''} gap-3.5 pt-1">
+                    ${plans.map(plan => {
+                        const sc = plan[appState.lang].scenario;
+                        return `
+                            <div class="p-4 rounded-xl bg-sand-100/75 dark:bg-sand-900/50 border border-sand-200/90 dark:border-sand-700/70 hover:border-terracotta-400/70 transition-colors">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="font-bold text-sand-900 dark:text-sand-50 text-sm">${plan.shortTitle}</span>
+                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-terracotta-50 dark:bg-terracotta-700/30 text-terracotta-700 dark:text-terracotta-300 border border-terracotta-200/70 dark:border-terracotta-700/40">
+                                        ${sc.tag}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-sand-600 dark:text-sand-300 leading-relaxed">${sc.desc}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="p-4 rounded-xl bg-sage-50/70 dark:bg-sage-600/15 border border-sage-200/80 dark:border-sage-600/30 flex items-start gap-2.5 text-xs sm:text-[13px] text-sand-700 dark:text-sand-200">
+                    <svg class="w-4 h-4 text-sage-600 dark:text-sage-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>
+                        <strong class="text-sage-600 dark:text-sage-400">${t('adviceLabel')}</strong>
+                        ${t('adviceBody')}
+                    </span>
+                </div>
+            `;
+        }
+
+        /**
+         * 高亮側邊欄中對應目前閱讀區段的導覽項目
+         */
+        function highlightSidebarItem(activeId) {
+            const activeStyle = ['bg-terracotta-50', 'dark:bg-terracotta-700/25', 'text-terracotta-700', 'dark:text-terracotta-300', 'font-semibold'];
+            const allTargets = [
+                ...document.querySelectorAll('.sidebar-section-link'),
+                document.getElementById('nav-compare'),
+                document.getElementById('nav-conclusion')
+            ].filter(Boolean);
+
+            allTargets.forEach(el => {
+                el.classList.remove(...activeStyle);
+            });
+
+            let targetBtn = null;
+            if (activeId === 'section-comparison') {
+                targetBtn = document.getElementById('nav-compare');
+            } else if (activeId === 'section-conclusion') {
+                targetBtn = document.getElementById('nav-conclusion');
+            } else {
+                targetBtn = document.getElementById(`sidebar-nav-${activeId}`);
+            }
+
+            if (targetBtn) {
+                targetBtn.classList.add(...activeStyle);
+            }
+        }
+
+        /**
+         * 視窗捲動監聽 (Scrollspy)：自動同步側邊欄高亮位置
+         */
+        function handleScrollSpy() {
+            if (!appState.hasSearched || appState.currentView !== 'search') return;
+
+            const header = document.getElementById('sticky-search-header');
+            const offset = (header ? header.offsetHeight : 160) + 48;
+            const sectionIds = [
+                ...appState.activePlans.map(p => p.id),
+                'section-comparison',
+                'section-conclusion'
+            ];
+
+            let currentActiveId = sectionIds[0];
+            for (const id of sectionIds) {
+                const el = document.getElementById(id);
+                if (!el) continue;
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= offset) {
+                    currentActiveId = id;
+                }
+            }
+
+            // 若已捲動至頁面底部，直接高亮「結論」
+            if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24)) {
+                currentActiveId = 'section-conclusion';
+            }
+
+            highlightSidebarItem(currentActiveId);
+        }
+
+        /**
+         * 渲染所有方案資料卡（對應圖二完整版型 + 右上角筆記本貼紙匯出標籤 + 懸浮互動特效）
+         */
+        function renderPlanCards(plans) {
+            const container = document.getElementById('section-plans');
+            const total = plans.length;
+
+            container.innerHTML = plans.map((plan, idx) => {
+                const loc = plan[appState.lang];
+                return `
+                <div id="${plan.id}" class="plan-card-wrapper group/card print-break-avoid scroll-mt-44 animate-fade-up" style="animation-delay: ${idx * 80}ms">
+
+                    <!-- 右上角筆記本標籤貼紙列：匯出 PDF & 匯出 PNG -->
+                    <div class="no-print flex items-end justify-end gap-2 pr-4 sm:pr-7 -mb-[1px] relative z-10 select-none">
+                        <!-- 標籤貼紙 1：匯出 PDF（暖陶土紙質感） -->
+                        <button type="button" onclick="exportCardToPDF('${plan.id}', '${plan.shortTitle}')"
+                            style="--tab-accent: #AE7A56;"
+                            title="${t('cardPdfTooltip')(plan.shortTitle)}"
+                            class="notebook-tab inline-flex items-center gap-1.5 pl-3.5 pr-3 pt-1.5 pb-1.5 text-[11px] font-mono font-semibold tracking-wide bg-[#F7ECE3] dark:bg-[#332A24] text-terracotta-700 dark:text-terracotta-200 border-t border-l border-r border-terracotta-200/90 dark:border-terracotta-700/60 cursor-pointer">
+                            <svg class="w-3.5 h-3.5 text-terracotta-600 dark:text-terracotta-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <span>${t('exportPdf')}</span>
+                        </button>
+
+                        <!-- 標籤貼紙 2：匯出 PNG（鼠尾草綠紙質感） -->
+                        <button type="button" onclick="exportCardToPNG('${plan.id}', '${plan.shortTitle}')"
+                            style="--tab-accent: #67846B;"
+                            title="${t('cardPngTooltip')(plan.shortTitle)}"
+                            class="notebook-tab inline-flex items-center gap-1.5 pl-3.5 pr-3 pt-1.5 pb-1.5 text-[11px] font-mono font-semibold tracking-wide bg-[#EAF1EB] dark:bg-[#252F27] text-sage-600 dark:text-sage-400 border-t border-l border-r border-sage-400/50 dark:border-sage-600/50 cursor-pointer">
+                            <svg class="w-3.5 h-3.5 text-sage-600 dark:text-sage-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <span>${t('exportPng')}</span>
+                        </button>
+                    </div>
+
+                    <!-- 卡片本體（帶有懸浮光澤、頂部精準掃描線與內部微互動） -->
+                    <article id="${plan.id}-surface" class="plan-card-surface rounded-2xl bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700/80 group-hover/card:border-terracotta-300/90 dark:group-hover/card:border-terracotta-500/50 shadow-card overflow-hidden">
+                        <!-- 懸停展開的頂部精準光束線 -->
+                        <div class="card-hover-beam h-[2.5px] w-full bg-gradient-to-r from-terracotta-500 via-ochre-400 to-sage-500"></div>
+
+                        <!-- 卡片頂部：方案標題、副標與右側「方案 X/N」 -->
+                        <div class="px-6 sm:px-7 py-5 border-b border-sand-200/80 dark:border-sand-700/70">
+                            <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <h3 class="text-2xl font-bold tracking-tight text-sand-900 dark:text-sand-50 group-hover/card:text-terracotta-700 dark:group-hover/card:text-terracotta-200 transition-colors duration-300">${plan.shortTitle}</h3>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-terracotta-50 dark:bg-terracotta-700/25 text-terracotta-700 dark:text-terracotta-300 border border-terracotta-200/70 dark:border-terracotta-700/40 group-hover/card:border-terracotta-400/80 transition-colors">
+                                            ${loc.badge}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs font-mono text-sand-500 dark:text-sand-400 mt-1">${loc.subtitle}</p>
+                                </div>
+
+                                <!-- 右上角「方案 1/3」標記 -->
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sand-150/90 dark:bg-sand-800/90 border border-sand-200 dark:border-sand-700 font-mono text-xs font-semibold text-sand-700 dark:text-sand-200 group-hover/card:border-terracotta-300/80 dark:group-hover/card:border-terracotta-600/60 transition-colors">
+                                    <span class="text-sand-500 dark:text-sand-400 font-sans font-medium">${t('planLabel')}</span>
+                                    <span class="text-terracotta-600 dark:text-terracotta-400">${idx + 1}/${total}</span>
+                                </div>
+                            </div>
+
+                            <!-- 方案介紹 -->
+                            <div class="mt-2">
+                                <span class="inline-block text-[11px] font-semibold tracking-wider text-sand-500 dark:text-sand-400 uppercase mb-1">${t('planIntro')}</span>
+                                <p class="text-sm text-sand-700 dark:text-sand-200 leading-relaxed">${loc.intro}</p>
+                            </div>
+                        </div>
+
+                        <!-- 卡片中段：左側「核心指標」進度條 + 右側「評價」圓餅圖與樣本 -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-sand-200/80 dark:divide-sand-700/70 border-b border-sand-200/80 dark:border-sand-700/70">
+                            <!-- 左欄：核心指標 (7 欄) -->
+                            <div class="md:col-span-7 px-6 sm:px-7 py-5">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h4 class="text-sm font-bold text-sand-900 dark:text-sand-100 flex items-center gap-2">
+                                        <svg class="w-4 h-4 text-terracotta-500 transition-transform duration-300 group-hover/card:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                            <line x1="4" y1="6" x2="20" y2="6"></line>
+                                            <line x1="4" y1="12" x2="15" y2="12"></line>
+                                            <line x1="4" y1="18" x2="18" y2="18"></line>
+                                        </svg>
+                                        <span>${t('coreMetrics')}</span>
+                                    </h4>
+                                    <span class="text-[11px] font-mono text-sand-400">SCALE 0–100</span>
+                                </div>
+
+                                <div class="space-y-3.5">
+                                    ${loc.metrics.map(m => `
+                                        <div class="group/bar">
+                                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                                <span class="font-medium text-sand-700 dark:text-sand-300 group-hover/bar:text-sand-900 dark:group-hover/bar:text-sand-50 transition-colors">${m.label}</span>
+                                                <span class="font-mono font-semibold text-sand-800 dark:text-sand-100 group-hover/bar:text-terracotta-600 dark:group-hover/bar:text-terracotta-400 transition-colors">${m.score}</span>
+                                            </div>
+                                            <div class="h-2 w-full rounded-full bg-sand-200/80 dark:bg-sand-800 overflow-hidden">
+                                                <div class="h-full rounded-full bg-gradient-to-r from-terracotta-400 to-terracotta-600 dark:from-terracotta-500 dark:to-terracotta-400 group-hover/card:brightness-105 group-hover/bar:brightness-110 transition-all duration-500" style="width: ${m.score}%"></div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 右欄：評價圓餅圖 + 樣本數 + 圖例 (5 欄) -->
+                            <div class="md:col-span-5 px-6 sm:px-7 py-5 flex flex-col items-center justify-between bg-sand-100/35 dark:bg-sand-900/20">
+                                <h4 class="text-sm font-bold text-sand-900 dark:text-sand-100 mb-3 self-start md:self-center flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-sage-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                                        <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+                                    </svg>
+                                    <span>${t('sentiment')}</span>
+                                </h4>
+
+                                <div class="transition-transform duration-300 ease-out group-hover/card:scale-[1.04]">
+                                    ${createSentimentDonutSVG(plan.sentiment)}
+                                </div>
+
+                                <!-- 樣本數與正/負/中立圖例 -->
+                                <div class="mt-4 text-center w-full">
+                                    <p class="sample-count-label text-xs font-mono font-semibold text-sand-700 dark:text-sand-300 mb-2 ${appState.showSamples ? '' : 'hidden'}">
+                                        ${t('samplePrefix')}${plan.sentiment.samples}${t('sampleSuffix')}
+                                    </p>
+                                    <div class="flex items-center justify-center gap-3.5 text-xs text-sand-600 dark:text-sand-400">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#67846B]"></span>
+                                            ${t('legendPos')} <span class="font-mono text-[11px] opacity-80">${plan.sentiment.positive}%</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#B46B5F]"></span>
+                                            ${t('legendNeg')} <span class="font-mono text-[11px] opacity-80">${plan.sentiment.negative}%</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#C7BEB2]"></span>
+                                            ${t('legendNeu')} <span class="font-mono text-[11px] opacity-80">${plan.sentiment.neutral}%</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 卡片下段：三欄（⊕ 正面 | ⊖ 負面 | ⚠ 爭議） -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-sand-200/80 dark:divide-sand-700/70 border-b border-sand-200/80 dark:border-sand-700/70">
+                            <!-- 正面 -->
+                            <div class="px-6 py-5 transition-colors duration-300 hover:bg-sage-50/45 dark:hover:bg-sage-600/10">
+                                <h5 class="text-sm font-bold text-sage-600 dark:text-sage-400 flex items-center gap-1.5 mb-3">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                                    </svg>
+                                    <span>${t('colPros')}</span>
+                                </h5>
+                                <ul class="space-y-2 text-xs sm:text-[13px] text-sand-700 dark:text-sand-300 leading-relaxed">
+                                    ${loc.pros.map(item => `
+                                        <li class="flex items-start gap-2">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-sage-500 mt-1.5 shrink-0"></span>
+                                            <span>${item}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+
+                            <!-- 負面 -->
+                            <div class="px-6 py-5 transition-colors duration-300 hover:bg-clay-50/50 dark:hover:bg-clay-600/10">
+                                <h5 class="text-sm font-bold text-clay-600 dark:text-clay-400 flex items-center gap-1.5 mb-3">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                                    </svg>
+                                    <span>${t('colCons')}</span>
+                                </h5>
+                                <ul class="space-y-2 text-xs sm:text-[13px] text-sand-700 dark:text-sand-300 leading-relaxed">
+                                    ${loc.cons.map(item => `
+                                        <li class="flex items-start gap-2">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-clay-500 mt-1.5 shrink-0"></span>
+                                            <span>${item}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+
+                            <!-- 爭議 -->
+                            <div class="px-6 py-5 transition-colors duration-300 hover:bg-ochre-50/55 dark:hover:bg-ochre-600/10">
+                                <h5 class="text-sm font-bold text-ochre-600 dark:text-ochre-400 flex items-center gap-1.5 mb-3">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg>
+                                    <span>${t('colControversy')}</span>
+                                </h5>
+                                <ul class="space-y-2 text-xs sm:text-[13px] text-sand-700 dark:text-sand-300 leading-relaxed">
+                                    ${loc.controversies.map(item => `
+                                        <li class="flex items-start gap-2">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-ochre-500 mt-1.5 shrink-0"></span>
+                                            <span>${item}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 卡片底部：資料來源 -->
+                        <div class="px-6 sm:px-7 py-3.5 bg-sand-100/55 dark:bg-sand-900/35 flex flex-wrap items-center gap-2.5">
+                            <span class="text-xs font-semibold text-sand-500 dark:text-sand-400 flex items-center gap-1.5 mr-1">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                                </svg>
+                                ${t('dataSources')}
+                            </span>
+                            ${loc.sources.map(src => `
+                                <button type="button" onclick="showToast(t('toastSourcePreview')('${plan.shortTitle}', '${src.name}', '${src.tag}'))"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] bg-sand-50 dark:bg-sand-800 border border-sand-200/90 dark:border-sand-700 text-sand-700 dark:text-sand-300 hover:border-terracotta-400 hover:text-terracotta-600 dark:hover:text-terracotta-400 transition-colors cursor-pointer">
+                                    <span class="font-medium">${src.name}</span>
+                                    <span class="text-sand-400 dark:text-sand-500 font-mono">${src.tag}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </article>
+                </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 匯出完整報告為 PDF（呼叫瀏覽器列印為 PDF 並顯示友善提示）
+         */
+        function exportToPDF() {
+            document.body.classList.remove('printing-single-card');
+            document.querySelectorAll('.print-target-card').forEach(el => el.classList.remove('print-target-card'));
+            showToast(t('toastPdfFull'));
+            setTimeout(() => {
+                window.print();
+            }, 350);
+        }
+
+        /**
+         * 匯出單張方案資料卡為 PDF（透過列印樣式隔離出該卡片）
+         */
+        function exportCardToPDF(cardId, title) {
+            try {
+                const wrapper = document.getElementById(cardId);
+                if (!wrapper) return;
+
+                document.body.classList.add('printing-single-card');
+                document.querySelectorAll('.print-target-card').forEach(el => el.classList.remove('print-target-card'));
+                wrapper.classList.add('print-target-card');
+
+                showToast(t('toastCardPdf')(title));
+
+                const cleanup = () => {
+                    document.body.classList.remove('printing-single-card');
+                    wrapper.classList.remove('print-target-card');
+                    window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
+
+                setTimeout(() => {
+                    window.print();
+                    // 保底清理，避免部分瀏覽器未觸發 afterprint
+                    setTimeout(cleanup, 1200);
+                }, 300);
+            } catch (err) {
+                console.error('單卡匯出 PDF 錯誤:', err);
+                showToast(t('toastPdfError'));
+            }
+        }
+
+        /**
+         * 匯出單張方案資料卡為高解析 PNG 圖片
+         */
+        async function exportCardToPNG(cardId, title) {
+            try {
+                const surface = document.getElementById(`${cardId}-surface`);
+                if (!surface) return;
+
+                showToast(t('toastCardPngStart')(title));
+
+                if (typeof html2canvas === 'undefined') {
+                    showToast(t('toastPngNoLib'));
+                    return;
+                }
+
+                const isDark = document.documentElement.classList.contains('dark');
+                const canvas = await html2canvas(surface, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: isDark ? '#26231F' : '#FDFBF7',
+                    logging: false
+                });
+
+                const link = document.createElement('a');
+                const safeName = title.replace(/\s+/g, '_');
+                link.download = `NoDiff_${safeName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showToast(t('toastCardPngDone')(safeName));
+            } catch (err) {
+                console.error('匯出 PNG 錯誤:', err);
+                showToast(t('toastPngError'));
+            }
+        }
+
+        /**
+         * 行動端折疊／展開置頂搜尋條件，釋放更多小螢幕閱讀空間
+         */
+        let isMobileSearchCompact = false;
+        function toggleCompactSearch() {
+            const form = document.getElementById('search-form');
+            const btn = document.getElementById('mobile-header-collapse-btn');
+            isMobileSearchCompact = !isMobileSearchCompact;
+            if (isMobileSearchCompact) {
+                form.classList.add('hidden', 'lg:block');
+                btn.textContent = t('expandCriteria');
+            } else {
+                form.classList.remove('hidden', 'lg:block');
+                btn.textContent = t('collapseCriteria');
+            }
+        }
+
+        /**
+         * 偏好設定彈窗開關與套用
+         */
+        function toggleSettingsModal(show) {
+            const modal = document.getElementById('settings-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function applyDisplaySettings() {
+            appState.showSamples = document.getElementById('setting-show-sample').checked;
+            const showGrid = document.getElementById('setting-show-grid').checked;
+
+            document.querySelectorAll('.sample-count-label').forEach(el => {
+                el.classList.toggle('hidden', !appState.showSamples);
+            });
+
+            const wrapper = document.querySelector('.bg-tech-grid') || document.querySelector('body > div.min-h-screen');
+            if (wrapper) {
+                wrapper.classList.toggle('bg-tech-grid', showGrid);
+            }
+        }
+
+        /**
+         * 右下角輕量 Toast 通知（不使用 alert）
+         */
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-sand-800/95 dark:bg-sand-100/95 text-sand-50 dark:text-sand-900 text-xs font-medium shadow-card border border-sand-700/50 dark:border-sand-300 flex items-center gap-2 animate-fade-up';
+            toast.innerHTML = `
+                <span class="w-1.5 h-1.5 rounded-full bg-terracotta-400 dark:bg-terracotta-600 shrink-0"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>

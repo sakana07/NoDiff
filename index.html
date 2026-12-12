@@ -552,9 +552,9 @@
                                             <div class="relative">
                                                 <select id="count-select"
                                                     class="appearance-none pl-3.5 pr-8 py-1.5 rounded-xl bg-sand-100/80 dark:bg-sand-900/70 border border-sand-300/80 dark:border-sand-700 text-sm font-mono font-semibold text-sand-800 dark:text-sand-100 focus:outline-none focus:border-terracotta-500 focus:shadow-glow cursor-pointer transition-all">
-                                                    <option value="2">2</option>
                                                     <option value="3" selected>3</option>
                                                     <option value="4">4</option>
+                                                    <option value="5">5</option>
                                                 </select>
                                                 <svg class="pointer-events-none w-3.5 h-3.5 text-sand-500 absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="currentColor">
                                                     <path d="M7 10l5 5 5-5H7z"/>
@@ -562,10 +562,10 @@
                                             </div>
                                         </div>
 
-                                        <!-- Search 按鈕與瞄準鏡 Icon（對應圖一右下結構） -->
+                                        <!-- Search 按鈕與瞄準鏡 Icon（準頭為不可點擊視覺元件，鼠標移至 Search 上時觸發動畫） -->
                                         <div class="flex items-center gap-3 ml-auto sm:ml-0">
                                             <button type="submit"
-                                                class="group px-6 py-2 rounded-xl bg-sand-800 hover:bg-terracotta-600 dark:bg-terracotta-500 dark:hover:bg-terracotta-400 text-sand-50 text-sm font-semibold tracking-wider shadow-soft hover:shadow-card transition-all active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer">
+                                                class="peer group px-6 py-2 rounded-xl bg-sand-800 hover:bg-terracotta-600 dark:bg-terracotta-500 dark:hover:bg-terracotta-400 text-sand-50 text-sm font-semibold tracking-wider shadow-soft hover:shadow-card transition-all active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer">
                                                 <span id="search-btn-label" data-i18n="btnSearch">Search</span>
                                                 <svg class="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                                     <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -573,10 +573,10 @@
                                                 </svg>
                                             </button>
 
-                                            <!-- 精準瞄準鏡 Icon -->
-                                            <button type="submit" title="精準鎖定搜尋" aria-label="精準鎖定搜尋"
-                                                class="p-1.5 rounded-full text-terracotta-600 dark:text-terracotta-400 hover:bg-terracotta-50 dark:hover:bg-terracotta-700/20 transition-all cursor-pointer group">
-                                                <svg id="scope-icon" class="w-9 h-9 transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                                            <!-- 精準瞄準鏡 Icon（不可點擊，僅由 Search 按鈕 hover 觸發旋轉動畫） -->
+                                            <div aria-hidden="true"
+                                                class="p-1.5 rounded-full text-terracotta-600 dark:text-terracotta-400 pointer-events-none select-none transition-all duration-500 peer-hover:rotate-45 peer-hover:scale-105 peer-hover:text-terracotta-500 dark:peer-hover:text-terracotta-300">
+                                                <svg id="scope-icon" class="w-9 h-9" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
                                                     <circle cx="20" cy="20" r="12.5" stroke-opacity="0.9"></circle>
                                                     <circle cx="20" cy="20" r="5" stroke-dasharray="2.5 2.5" stroke-opacity="0.65"></circle>
                                                     <line x1="20" y1="3" x2="20" y2="11"></line>
@@ -585,7 +585,7 @@
                                                     <line x1="29" y1="20" x2="37" y2="20"></line>
                                                     <circle cx="20" cy="20" r="1.8" fill="currentColor" stroke="none"></circle>
                                                 </svg>
-                                            </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </form>
@@ -609,22 +609,23 @@
                                 <circle cx="20" cy="20" r="2.2" fill="currentColor" stroke="none"></circle>
                             </svg>
                         </div>
-                        <p class="text-xs font-mono uppercase tracking-[0.22em] text-terracotta-600 dark:text-terracotta-400 mb-2">Ready To Target</p>
-                        <h2 data-i18n="emptyTitle" class="text-xl sm:text-2xl font-semibold text-sand-900 dark:text-sand-50 mb-2.5">設定條件並點擊 Search，展開精準比對</h2>
-                        <p data-i18n="emptyDesc" class="text-sm text-sand-600 dark:text-sand-400 max-w-md leading-relaxed mb-7">
+                        <h2 data-i18n="emptyTitle" class="text-lg sm:text-xl font-bold text-sand-900 dark:text-sand-50 mb-2.5 tracking-tight">
+                            設定條件並點擊 Search，展開精準比對
+                        </h2>
+                        <p data-i18n="emptyDesc" class="max-w-lg text-sm text-sand-600 dark:text-sand-400 leading-relaxed mb-7">
                             NoDiff 將自動萃取多源口碑、量化核心指標、生成橫向方案比對表，並為您彙整可執行的決策結論。
                         </p>
-                        <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-sand-500 dark:text-sand-400 font-mono">
-                            <span data-i18n="step01" class="px-3 py-1.5 rounded-full bg-sand-50 dark:bg-sand-800/70 border border-sand-200 dark:border-sand-700">01 方案資料卡</span>
-                            <span class="opacity-40">→</span>
-                            <span data-i18n="step02" class="px-3 py-1.5 rounded-full bg-sand-50 dark:bg-sand-800/70 border border-sand-200 dark:border-sand-700">02 方案比對表</span>
-                            <span class="opacity-40">→</span>
-                            <span data-i18n="step03" class="px-3 py-1.5 rounded-full bg-sand-50 dark:bg-sand-800/70 border border-sand-200 dark:border-sand-700">03 綜合結論</span>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono text-sand-600 dark:text-sand-300">
+                            <span data-i18n="step01" class="px-3 py-1.5 rounded-xl bg-sand-50 dark:bg-sand-800/80 border border-sand-200 dark:border-sand-700 shadow-2xs">01 方案資料卡</span>
+                            <span class="text-sand-400">→</span>
+                            <span data-i18n="step02" class="px-3 py-1.5 rounded-xl bg-sand-50 dark:bg-sand-800/80 border border-sand-200 dark:border-sand-700 shadow-2xs">02 方案比對表</span>
+                            <span class="text-sand-400">→</span>
+                            <span data-i18n="step03" class="px-3 py-1.5 rounded-xl bg-sand-50 dark:bg-sand-800/80 border border-sand-200 dark:border-sand-700 shadow-2xs">03 綜合結論</span>
                         </div>
                     </section>
 
-                    <!-- 狀態 2：搜尋載入中（精準鎖定過場） -->
-                    <section id="loading-state" class="hidden py-24 flex flex-col items-center justify-center text-center">
+                    <!-- 狀態 2：搜尋載入中（精準鎖定過場 + 預估時間） -->
+                    <section id="loading-state" class="hidden py-20 sm:py-24 flex flex-col items-center justify-center text-center animate-fade-up">
                         <div class="relative w-16 h-16 flex items-center justify-center text-terracotta-500 mb-5">
                             <svg class="w-14 h-14 animate-scope-lock" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
                                 <circle cx="20" cy="20" r="13"></circle>
@@ -635,8 +636,27 @@
                             </svg>
                             <span class="absolute w-2 h-2 rounded-full bg-sage-500 animate-ping"></span>
                         </div>
-                        <p class="font-mono text-xs tracking-widest uppercase text-terracotta-600 dark:text-terracotta-400 mb-1.5">Analyzing Sources...</p>
-                        <p id="loading-desc" class="text-sm text-sand-600 dark:text-sand-400">正在校準「美妝 / 木質調 香水」跨平台樣本與核心指標</p>
+                        <p id="loading-phase-tag" class="font-mono text-xs tracking-widest uppercase text-terracotta-600 dark:text-terracotta-400 mb-1.5">Analyzing Intent...</p>
+                        <p id="loading-desc" class="text-sm text-sand-700 dark:text-sand-300 font-medium mb-4">正在進行第一性原則拆解與搜尋策略評估</p>
+
+                        <!-- 預估時間標籤與動態進度條 -->
+                        <div class="w-full max-w-xs space-y-2">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700 shadow-xs text-xs font-mono text-sand-600 dark:text-sand-300">
+                                <svg class="w-3.5 h-3.5 text-terracotta-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                <span id="loading-eta-text">預估時間：約 2 秒</span>
+                            </div>
+                            <div class="h-1.5 w-full rounded-full bg-sand-200/80 dark:bg-sand-800 overflow-hidden">
+                                <div id="loading-progress-bar" class="h-full rounded-full bg-gradient-to-r from-terracotta-400 via-terracotta-500 to-sage-500 transition-all duration-300 ease-out" style="width: 15%"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 狀態 2.5：搜尋策略預覽與關鍵詞確認資料卡 (對應未來 API JSON 回傳) -->
+                    <section id="strategy-state" class="hidden max-w-4xl mx-auto animate-fade-up">
+                        <!-- 由 JavaScript 依據 API JSON 結構動態渲染 -->
                     </section>
 
                     <!-- 狀態 3：完整搜尋結果（一頁式：圖二資料卡 + 圖三比對表 + 圖四結論） -->
@@ -987,6 +1007,29 @@
                 toastCardPngDone: (safeName) => `已成功下載「NoDiff_${safeName}.png」`,
                 cardPdfTooltip: (title) => `匯出 ${title} 方案卡為 PDF`,
                 cardPngTooltip: (title) => `匯出 ${title} 方案卡為 PNG 圖片`,
+                // 搜尋前策略預覽與 Loading 預估時間文案
+                loadingPhaseStrategy: 'First-Principles Calibration...',
+                loadingPhaseMatrix: 'Cross-Source Extraction...',
+                loadingStrategyDesc: (cat, q) => `正在解析「${cat} / ${q}」的第一性原則搜尋方向與建議關鍵詞`,
+                loadingEtaFmt: (sec) => `預估時間：約 ${sec} 秒`,
+                strategyHeaderTag: 'SEARCH CALIBRATION',
+                strategyHeaderTitle: '搜尋策略確認卡',
+                strategySearchableYes: '可執行精準搜尋',
+                strategySearchableNo: '建議補充條件後再搜尋',
+                strategySec01: '01. 第一性原則搜尋方向',
+                strategySec02: '02. 建議搜尋關鍵字',
+                strategySec03: '03. 搜尋改善建議',
+                btnAddKeyword: '點擊新增關鍵詞',
+                addKeywordPlaceholder: '輸入關鍵詞後按 Enter...',
+                btnAddConfirm: '新增',
+                btnCancel: '取消',
+                btnConfirmSearch: '確認搜尋',
+                keywordsEmptyHint: '目前無關鍵詞，請點擊右側按鈕新增至少一組關鍵詞',
+                keywordsCountFmt: (n) => `已鎖定 ${n} 組搜尋關鍵詞`,
+                toastKeywordAdded: (kw) => `已新增關鍵詞「${kw}」`,
+                toastKeywordRemoved: (kw) => `已移除關鍵詞「${kw}」`,
+                toastKeywordDuplicate: '該關鍵詞已存在清單中',
+                toastKeywordNeedOne: '請至少保留或新增一組關鍵詞後再確認搜尋',
                 conclusionSummary: (cat, q, count, names, topName, topRate) => `
                     綜合本次針對「<strong class="text-sand-900 dark:text-sand-50">${cat} / ${q}</strong>」所萃取之
                     <span class="font-mono font-semibold text-terracotta-600 dark:text-terracotta-400">${count}</span> 筆方案（${names}）交叉比對結果：
@@ -1091,6 +1134,29 @@
                 toastCardPngDone: (safeName) => `Downloaded "NoDiff_${safeName}.png"`,
                 cardPdfTooltip: (title) => `Export ${title} card as PDF`,
                 cardPngTooltip: (title) => `Export ${title} card as PNG`,
+                // Pre-search strategy card & loading ETA strings
+                loadingPhaseStrategy: 'First-Principles Calibration...',
+                loadingPhaseMatrix: 'Cross-Source Extraction...',
+                loadingStrategyDesc: (cat, q) => `Analyzing first-principles direction & keywords for "${cat} / ${q}"`,
+                loadingEtaFmt: (sec) => `Est. time: ~${sec}s`,
+                strategyHeaderTag: 'SEARCH CALIBRATION',
+                strategyHeaderTitle: 'Search Strategy Preview',
+                strategySearchableYes: 'Ready to Search',
+                strategySearchableNo: 'Refinement Recommended',
+                strategySec01: '01. First-Principles Search Direction',
+                strategySec02: '02. Recommended Keywords',
+                strategySec03: '03. Search Improvement Suggestion',
+                btnAddKeyword: 'Add Keyword',
+                addKeywordPlaceholder: 'Type keyword & press Enter...',
+                btnAddConfirm: 'Add',
+                btnCancel: 'Cancel',
+                btnConfirmSearch: 'Confirm Search',
+                keywordsEmptyHint: 'No keywords selected. Add at least one keyword to continue.',
+                keywordsCountFmt: (n) => `${n} keyword(s) locked`,
+                toastKeywordAdded: (kw) => `Added keyword "${kw}"`,
+                toastKeywordRemoved: (kw) => `Removed keyword "${kw}"`,
+                toastKeywordDuplicate: 'This keyword is already in the list',
+                toastKeywordNeedOne: 'Please keep or add at least one keyword before confirming search',
                 conclusionSummary: (cat, q, count, names, topName, topRate) => `
                     Based on cross-comparing <span class="font-mono font-semibold text-terracotta-600 dark:text-terracotta-400">${count}</span> plans (${names}) for
                     "<strong class="text-sand-900 dark:text-sand-50">${cat} / ${q}</strong>":
@@ -1111,8 +1177,48 @@
         };
 
         /* =========================================================
-           1. 假資料定義（雙語版：美妝 / 木質調 香水）
-           支援使用者選擇 2 ~ 4 筆動態生成卡片、側邊欄與比對表
+           1.5 模擬未來 API 回傳之搜尋策略 JSON 假資料
+           結構：{ is_searchable, search_direction, keywords, suggestion }
+           ========================================================= */
+        const MOCK_STRATEGY_API = {
+            zh: {
+                is_searchable: true,
+                search_direction: '核心主題為木質調香水。由於使用者未指定具體目的、性別、預算或偏好的木質香材，搜尋方向可拆解為：了解木質調香水的定義與常見香材、尋找熱門與經典產品推薦，以及參考國際市場的暢銷木質調香水。',
+                keywords: ['木質調香水', '評價', '推薦'],
+                suggestion: '建議在搜尋時補充您的具體需求，例如：男香、女香或中性香、預算範圍、偏好的特定木質香材如檀香、雪松、沉香、岩蘭草，或預計使用的季節與場合，以獲得更精準的推薦結果。'
+            },
+            en: {
+                is_searchable: true,
+                search_direction: 'The core topic is woody perfumes. Since no specific purpose, gender, budget, or preferred wood notes were specified, the search direction can be broken down into: understanding woody perfume definitions and common notes, exploring popular and classic recommendations, and referencing international bestsellers.',
+                keywords: ['Woody Perfume', 'Reviews', 'Recommendations'],
+                suggestion: 'Consider adding your specific needs when searching—such as masculine, feminine, or unisex style, budget range, preferred wood notes (sandalwood, cedar, oud, vetiver), or target season and occasion—for more tailored recommendations.'
+            }
+        };
+
+        /* =========================================================
+           2. 應用程式狀態管理
+           ========================================================= */
+        const appState = {
+            lang: 'zh',                  // 'zh' | 'en'
+            currentView: 'search',       // 'search' | 'about'
+            phase: 'empty',              // 'empty' | 'loading' | 'strategy' | 'results'
+            sidebarOpen: window.innerWidth >= 768,
+            searchSubmenuOpen: true,
+            plansSubmenuOpen: true,
+            hasSearched: false,
+            activePlans: [],
+            activeCategory: '美妝',
+            activeQuery: '木質調 香水',
+            activeCount: 3,
+            showSamples: true,
+            // 搜尋策略預覽狀態（對應未來 API 回傳格式）
+            strategyResponse: null,      // { is_searchable, search_direction, keywords, suggestion }
+            isAddingKeyword: false,
+            loadingTimers: []
+        };
+
+        /* =========================================================
+           2.5 模擬多方案比對假資料（支援中／英雙語）
            ========================================================= */
         const MOCK_PLANS_DB = [
             {
@@ -1120,186 +1226,180 @@
                 shortTitle: 'Tom Ford',
                 sentiment: { positive: 88, negative: 7, neutral: 5, samples: 20 },
                 zh: {
-                    subtitle: 'Oud Wood 私人調香系列 烏木沉香',
-                    badge: '奢華沉穩代表',
-                    intro: '以珍稀沉香木、巴西花梨木與小豆蔻揭開序幕，揉合溫潤檀香、岩蘭草與零陵香豆。氣息深邃乾爽且不帶刺鼻煙燻感，展現高質感、略帶距離感的都會菁英氣場，是木質調領域最具辨識度的標竿之作。',
+                    badge: '奢華沉香標竿',
+                    subtitle: 'Oud Wood 神秘東方 · 經典沉香木質調',
+                    intro: '以珍稀烏木、巴西花梨木與小豆蔻交織出極具辨識度的煙燻微甜木質香氣，氣場沉穩內斂且帶絲絨溫潤感，長居高端木質調香水榜首。',
                     metrics: [
-                        { label: '香氣層次感', score: 94 },
-                        { label: '持香表現', score: 86 },
-                        { label: '高級辨識度', score: 95 },
-                        { label: '日常實穿度', score: 78 },
-                        { label: '入手性價比', score: 58 }
+                        { label: '香氣層次與辨識度', score: 95 },
+                        { label: '留香與尾韻穩定度', score: 86 },
+                        { label: '擴香氣場與存在感', score: 84 },
+                        { label: '四季與場合百搭度', score: 82 },
+                        { label: '價格親和與性價比', score: 54 }
                     ],
                     pros: [
-                        '木質與微甜辛香平衡極佳，尾韻溫潤貼膚且極具質感',
-                        '男女皆宜的中性調性，秋冬搭配大衣或正裝氣場突出',
-                        '雖為烏木主題卻無傳統中東沉香的厚重侵略感，接受度高'
+                        '前中後調銜接極為絲滑，烏木不刺鼻且帶有柔和奶檀尾韻。',
+                        '極具高級商務與晚宴氣場，男女皆可輕鬆駕馭的中性調性。',
+                        '專櫃與香氛圈知名度極高，送禮體面且幾乎零負評踩雷。'
                     ],
                     cons: [
-                        '專櫃定價偏高，大容量入手門檻較其他品牌明顯提高',
-                        '近年改版後部分資深香迷反映擴香距離與持久度略為收斂',
-                        '高溫潮濕的夏季日間使用可能顯得稍有份量'
+                        '50ml 官方定價逼近萬元，日常大量噴灑荷包負擔較大。',
+                        '盛夏高溫潮濕環境下，香草與零陵香豆尾韻略顯厚重。'
                     ],
                     controversies: [
-                        '「新版 vs 舊版」留香時間落差常在社群引發兩極討論',
-                        '香調中帶有微弱藥感與辛辣前調，初聞評價容易呈現分化'
+                        '新舊批次持香表現常被香友討論，部分人覺得新版擴香較收斂。',
+                        '市場上同風格平替款眾多，品牌溢價是否值得見仁見智。'
                     ],
                     sources: [
-                        { name: 'PTT Perfume 板', tag: '深度評測' },
-                        { name: 'Fragrantica 社群', tag: '評分 4.38/5' },
-                        { name: 'Dcard 美妝香氛', tag: '討論串 8 篇' },
-                        { name: 'YouTube 香評頻道', tag: '盲測實錄' }
+                        { name: 'Fragrantica 香水社群', tag: '4.4★ / 12K+' },
+                        { name: 'PTT Perfume 版', tag: '深度評測' },
+                        { name: 'Dcard 美妝版', tag: '真實口碑' }
                     ],
                     tableData: {
-                        signature: 'Oud Wood 烏木沉香',
-                        notes: '烏木、小豆蔻、檀香木、岩蘭草',
+                        signature: 'Oud Wood 神秘東方',
+                        notes: '沉香、花梨木、小豆蔻、檀香、香草',
                         price: 'NT$ 9,500 / 50ml',
-                        longevity: '6 – 8 小時',
-                        projection: '中上（前 2 小時明顯）',
-                        occasion: '正式商務、晚宴、秋冬約會',
-                        rating: '88% 好評 (20筆)'
+                        longevity: '7–9 小時（中上）',
+                        projection: '中等沉穩（半臂距離）',
+                        occasion: '商務會議、秋冬約會、晚宴',
+                        rating: '88% 正面（20 筆）'
                     },
                     scenario: {
-                        tag: '氣場與辨識度首選',
-                        desc: '預算充裕且重視正式場合存在感，追求沉穩奢華與高質感尾韻者。'
+                        tag: '質感氣場首選',
+                        desc: '預算充足且重視正式場合存在感與奢華層次感時，Tom Ford 是最不易出錯的經典標竿。'
                     }
                 },
                 en: {
-                    subtitle: 'Oud Wood Private Blend Eau de Parfum',
-                    badge: 'Luxury Signature',
-                    intro: 'Opens with rare oud wood, Brazilian rosewood, and cardamom, blending into warm sandalwood, vetiver, and tonka bean. Dry, refined, and free of harsh smokiness, it projects poised urban sophistication as a benchmark woody fragrance.',
+                    badge: 'Luxury Oud Icon',
+                    subtitle: 'Oud Wood · Iconic Smoky Woody Blend',
+                    intro: 'Weaves rare oud, Brazilian rosewood, and cardamom into an unmistakable smoky yet subtly sweet woody signature. Poised, velvety, and consistently top-ranked in luxury perfumery.',
                     metrics: [
-                        { label: 'Scent Complexity', score: 94 },
-                        { label: 'Longevity', score: 86 },
-                        { label: 'Distinctiveness', score: 95 },
-                        { label: 'Daily Wearability', score: 78 },
-                        { label: 'Value for Money', score: 58 }
+                        { label: 'Complexity & Signature', score: 95 },
+                        { label: 'Longevity & Dry-Down', score: 86 },
+                        { label: 'Projection & Presence', score: 84 },
+                        { label: 'Versatility', score: 82 },
+                        { label: 'Value for Money', score: 54 }
                     ],
                     pros: [
-                        'Exquisite balance of dry woods and subtle spice with a smooth, skin-hugging dry-down',
-                        'Versatile unisex profile that elevates tailored coats and formal attire in fall/winter',
-                        'Approachable take on oud without the heavy, polarizing edge of traditional styles'
+                        'Seamless transition from spiced opening to creamy sandalwood dry-down without harsh oud.',
+                        'Refined unisex presence ideal for executive meetings and evening events.',
+                        'High recognition across fragrance communities with broad crowd appeal.'
                     ],
                     cons: [
-                        'Premium retail pricing creates a noticeably higher barrier for full-size bottles',
-                        'Some enthusiasts report softer projection and longevity in recent reformulated batches',
-                        'Can feel slightly dense during hot and humid summer daytime wear'
+                        'Steep retail price per ml makes heavy daily wear costly.',
+                        'Vanilla and tonka base can feel slightly dense in hot, humid summers.'
                     ],
                     controversies: [
-                        'Debates over vintage vs. reformulated batch longevity frequently split fragrance forums',
-                        'The faint medicinal and spicy opening elicits polarized first impressions'
+                        'Ongoing batch-variation debates regarding softer projection in newer bottles.',
+                        'Numerous affordable clones spark discussion over brand premium.'
                     ],
                     sources: [
-                        { name: 'PTT Perfume Board', tag: 'In-depth Review' },
-                        { name: 'Fragrantica', tag: 'Rated 4.38/5' },
-                        { name: 'Dcard Beauty', tag: '8 Threads' },
-                        { name: 'YouTube Fragrance', tag: 'Blind Test' }
+                        { name: 'Fragrantica Community', tag: '4.4★ / 12K+' },
+                        { name: 'Reddit r/fragrance', tag: 'In-Depth Review' },
+                        { name: 'Basenotes Forum', tag: 'Verified Wear' }
                     ],
                     tableData: {
-                        signature: 'Oud Wood',
-                        notes: 'Oud, Cardamom, Sandalwood, Vetiver',
-                        price: 'NT$ 9,500 / 50ml',
-                        longevity: '6 – 8 hrs',
-                        projection: 'Med-High (first 2 hrs)',
-                        occasion: 'Business, Evening, Fall/Winter',
-                        rating: '88% Pos (20)'
+                        signature: 'Oud Wood EDP',
+                        notes: 'Oud, Rosewood, Cardamom, Sandalwood, Vanilla',
+                        price: 'USD $295 / 50ml',
+                        longevity: '7–9 hrs (Above Avg)',
+                        projection: 'Moderate & Poised',
+                        occasion: 'Business, Autumn/Winter Dates, Gala',
+                        rating: '88% Positive (20)'
                     },
                     scenario: {
-                        tag: 'Best for Presence',
-                        desc: 'Ideal for generous budgets seeking formal presence, quiet luxury, and a refined dry-down.'
+                        tag: 'Executive Presence',
+                        desc: 'Ideal when budget permits and you want unmistakable luxury presence for formal or cool-weather settings.'
                     }
                 }
             },
             {
                 id: 'plan-aesop',
                 shortTitle: 'Aesop',
-                sentiment: { positive: 84, negative: 9, neutral: 7, samples: 25 },
+                sentiment: { positive: 84, negative: 9, neutral: 7, samples: 24 },
                 zh: {
-                    subtitle: 'Hwyl 熾香水',
-                    badge: '靜謐森林美學',
-                    intro: '靈感源自日本古老的羅漢柏森林與苔蘚寺廟，開場以煙燻百里香與柏樹拉出微涼霧氣，中後調轉為沉靜的乳香、雪松與橡木苔。彷彿雨後步入深山木屋，強調內斂、療癒與極簡生活哲學。',
+                    badge: '靜謐森林系代表',
+                    subtitle: 'Hwyl 熾香水 · 扁柏煙燻苔蘚木質調',
+                    intro: '靈感源自日本古老羅漢柏森林與苔蘚寺廟，以百里香、柏樹與岩蘭草構築出清冷空靈的煙燻林木氣息，帶來極強的療癒靜心氛圍。',
                     metrics: [
-                        { label: '香氣層次感', score: 89 },
-                        { label: '持香表現', score: 80 },
-                        { label: '高級辨識度', score: 91 },
-                        { label: '日常實穿度', score: 84 },
-                        { label: '入手性價比', score: 82 }
+                        { label: '香氣層次與辨識度', score: 91 },
+                        { label: '留香與尾韻穩定度', score: 78 },
+                        { label: '擴香氣場與存在感', score: 74 },
+                        { label: '四季與場合百搭度', score: 85 },
+                        { label: '價格親和與性價比', score: 82 }
                     ],
                     pros: [
-                        '高度還原日式檜木與濕潤苔蘚氣息，情緒安定與療癒感極強',
-                        '定價在沙龍木質香中相對親民，包裝與品牌美學一致度高',
-                        '極少撞香，散發低調知性的文藝氛圍而不張揚'
+                        '還原雨後柏樹林與線香的靜謐感，完全不甜膩且極具文藝氣質。',
+                        '50ml 定價相較同級沙龍香親民許多，是日常木質香高性價比之選。',
+                        '擴香溫和貼膚，在辦公室或密閉空間使用不易打擾旁人。'
                     ],
                     cons: [
-                        '前調的煙燻與草本苦味較明顯，需要 15 分鐘過渡才會柔和',
-                        '整體屬於貼膚型擴香，偏好高存在感香氛者可能覺得偏淡'
+                        '前調煙燻與辛香感偏重，對偏好花果清新調的新手接受門檻較高。',
+                        '約 5 小時後轉為貼膚微弱木香，長時間外出需補噴。'
                     ],
                     controversies: [
-                        '部分非木質調愛好者認為前調接近「廟宇線香」或「防蚊檜木油」',
-                        '在悶熱環境下煙燻感會被放大，是否適合四季使用意見不一'
+                        '「廟宇線香感」評價兩極：喜愛者視為極致療癒，不喜者覺得過於佛系。',
+                        '品牌近年門市普及度高，部分小眾香迷認為撞香機率上升。'
                     ],
                     sources: [
-                        { name: 'Dcard 香氛版', tag: '實穿心得' },
-                        { name: 'PTT Perfume 板', tag: '木質推薦' },
-                        { name: 'Reddit r/fragrance', tag: '海外口碑' },
-                        { name: '小紅書香氛筆記', tag: '精選 12 篇' }
+                        { name: 'Fragrantica 香水社群', tag: '4.3★ / 5.8K' },
+                        { name: '小紅書香評整理', tag: '口碑歸納' },
+                        { name: 'PTT Perfume 版', tag: '盲買討論' }
                     ],
                     tableData: {
                         signature: 'Hwyl 熾香水',
-                        notes: '柏樹、乳香、煙燻百里香、橡木苔',
+                        notes: '日本扁柏、煙燻乳香、岩蘭草、橡木苔',
                         price: 'NT$ 4,200 / 50ml',
-                        longevity: '5 – 7 小時',
-                        projection: '中低（溫柔貼膚）',
-                        occasion: '日常通勤、藝文展覽、獨處放鬆',
-                        rating: '84% 好評 (25筆)'
+                        longevity: '5–7 小時（中等）',
+                        projection: '內斂貼膚（近距離）',
+                        occasion: '日常通勤、獨處閱讀、雨天',
+                        rating: '84% 正面（24 筆）'
                     },
                     scenario: {
-                        tag: '靜謐療癒與高性價比',
-                        desc: '偏好日式檜木森林氛圍、重視情緒安定感與低調不撞香的文藝風格者。'
+                        tag: '靜心日常高CP',
+                        desc: '偏好不甜膩的清冷林木與寺廟焚香氣息、且希望日常通勤無負擔使用，Aesop 是最佳選擇。'
                     }
                 },
                 en: {
-                    subtitle: 'Hwyl Eau de Parfum',
-                    badge: 'Serene Forest',
-                    intro: 'Inspired by ancient Japanese hinoki forests and moss temples. Opens with smoky thyme and cypress mist before settling into tranquil frankincense, cedar, and oakmoss—evoking a quiet wooden cabin after rain with meditative minimalism.',
+                    badge: 'Zen Forest Classic',
+                    subtitle: 'Hwyl EDP · Hinoki Cypress & Smoky Moss',
+                    intro: 'Inspired by ancient Japanese hinoki forests and moss gardens, blending cypress, thyme, frankincense, and vetiver into a meditative, crisp smoky wood aura.',
                     metrics: [
-                        { label: 'Scent Complexity', score: 89 },
-                        { label: 'Longevity', score: 80 },
-                        { label: 'Distinctiveness', score: 91 },
-                        { label: 'Daily Wearability', score: 84 },
+                        { label: 'Complexity & Signature', score: 91 },
+                        { label: 'Longevity & Dry-Down', score: 78 },
+                        { label: 'Projection & Presence', score: 74 },
+                        { label: 'Versatility', score: 85 },
                         { label: 'Value for Money', score: 82 }
                     ],
                     pros: [
-                        'Authentic hinoki cypress and damp moss accord offering a deeply calming, grounding aura',
-                        'Accessible pricing among niche woody scents with cohesive minimalist aesthetics',
-                        'Rarely duplicated in crowds, projecting understated intellectual charm'
+                        'Authentic rain-soaked cypress and incense serenity with zero sweetness.',
+                        'Accessible price point compared to peers in niche woody perfumery.',
+                        'Polite, skin-close sillage suited for offices and quiet environments.'
                     ],
                     cons: [
-                        'Smoky, herbal-bitter opening takes about 15 minutes to soften into its cozy heart',
-                        'Intimate skin-scent projection may feel too subtle for fans of bold sillage'
+                        'Smoky herbal opening can feel challenging for floral/fresh fragrance newcomers.',
+                        'Settles close to skin after ~5 hours; may need reapplication on long days.'
                     ],
                     controversies: [
-                        'Non-woody wearers sometimes compare the opening to temple incense or cypress oil',
-                        'Smokiness amplifies in humid heat, dividing opinions on four-season versatility'
+                        'Temple-incense vibe polarizes wearers between deeply calming and overly austere.',
+                        'Growing retail footprint reduces exclusivity for hardcore niche collectors.'
                     ],
                     sources: [
-                        { name: 'Dcard Fragrance', tag: 'Wear Test' },
-                        { name: 'PTT Perfume Board', tag: 'Woody Pick' },
-                        { name: 'Reddit r/fragrance', tag: 'Global Reviews' },
-                        { name: 'Xiaohongshu Notes', tag: '12 Curated' }
+                        { name: 'Fragrantica Community', tag: '4.3★ / 5.8K' },
+                        { name: 'Reddit r/fragrance', tag: 'Wear Test' },
+                        { name: 'Parfumo Index', tag: 'User Score' }
                     ],
                     tableData: {
                         signature: 'Hwyl EDP',
-                        notes: 'Cypress, Frankincense, Thyme, Oakmoss',
-                        price: 'NT$ 4,200 / 50ml',
-                        longevity: '5 – 7 hrs',
-                        projection: 'Low-Med (Intimate)',
-                        occasion: 'Commute, Galleries, Quiet Time',
-                        rating: '84% Pos (25)'
+                        notes: 'Hinoki Cypress, Frankincense, Vetiver, Oakmoss',
+                        price: 'USD $150 / 50ml',
+                        longevity: '5–7 hrs (Moderate)',
+                        projection: 'Intimate & Calm',
+                        occasion: 'Daily Office, Rainy Days, Solo Focus',
+                        rating: '84% Positive (24)'
                     },
                     scenario: {
-                        tag: 'Best Value & Calm',
-                        desc: 'For lovers of hinoki forest tranquility, grounding aura, and understated non-mainstream style.'
+                        tag: 'Daily Zen Value',
+                        desc: 'Best for lovers of unsweetened smoky forest calm who want an approachable, office-safe signature.'
                     }
                 }
             },
@@ -1308,305 +1408,311 @@
                 shortTitle: 'Byredo',
                 sentiment: { positive: 81, negative: 11, neutral: 8, samples: 18 },
                 zh: {
-                    subtitle: 'Super Cedar 北國之春',
-                    badge: '現代極簡木質',
-                    intro: '向記憶中的鉛筆木屑與北歐木造家具致敬。以清透的玫瑰花瓣輕點開場，迅速切入乾淨俐落的維吉尼亞雪松核心，並以絲滑白麝香與海地岩蘭草收尾，呈現零負擔、現代摩登的潔淨木質調。',
+                    badge: '北歐極簡雪松',
+                    subtitle: 'Super Cedar 北國之春 · 清爽玫瑰雪松木質',
+                    intro: '以極簡北歐美學詮釋維吉尼亞雪松，巧妙融入些許玫瑰花瓣與絲絨麝香，呈現乾淨俐落、宛如剛削好的鉛筆木屑與白襯衫般的清爽木質調。',
                     metrics: [
-                        { label: '香氣層次感', score: 81 },
-                        { label: '持香表現', score: 68 },
-                        { label: '高級辨識度', score: 85 },
-                        { label: '日常實穿度', score: 95 },
-                        { label: '入手性價比', score: 74 }
+                        { label: '香氣層次與辨識度', score: 84 },
+                        { label: '留香與尾韻穩定度', score: 71 },
+                        { label: '擴香氣場與存在感', score: 72 },
+                        { label: '四季與場合百搭度', score: 93 },
+                        { label: '價格親和與性價比', score: 68 }
                     ],
                     pros: [
-                        '四季皆宜、極度乾淨俐落，是木質調新手最不容易踩雷的入門首選',
-                        '絲滑麝香中和了雪松的乾燥稜角，辦公室與密閉空間接受度極高',
-                        '非常適合與其他花香或柑橘調香水疊噴，百搭性出色'
+                        '木質調中最輕盈乾淨的選擇，春夏高溫使用依然清爽不悶熱。',
+                        '偽體香質感極佳，單噴優雅、拿來與其他花香或柑橘香疊香表現亮眼。',
+                        '極簡黑白瓶身設計辨識度高，深受現代都會與設計族群青睞。'
                     ],
                     cons: [
-                        '留香時間普遍偏短（約 4–5 小時），外出整天多需補噴',
-                        '氣味結構偏線性極簡，資深玩家可能覺得變化度不夠豐富'
+                        '留香時間偏短（多數回饋約 4–5 小時），屬於需要隨身補香的類型。',
+                        '對喜愛厚重濃郁沉香的人來說，結構相對單純線性。'
                     ],
                     controversies: [
-                        '「削鉛筆屑味」的直白印象有人覺得懷舊高級，也有人認為過於單調',
-                        '以淡香精（EDP）規格而言，持香力與售價比例常受到討論'
+                        '「剛削好的鉛筆屑味」既是最迷人的特色，也是部分試香者退卻的原因。',
+                        '相較於留香表現，定價偏高常引發性價比討論。'
                     ],
                     sources: [
-                        { name: 'Fragrantica 社群', tag: '評分 4.12/5' },
-                        { name: 'PTT Perfume 板', tag: '新手木質榜' },
-                        { name: 'Dcard 美妝板', tag: '疊香攻略' },
-                        { name: 'GQ 風格評測', tag: '年度推薦' }
+                        { name: 'Fragrantica 香水社群', tag: '4.1★ / 3.2K' },
+                        { name: 'Dcard 美妝版', tag: '疊香推薦' },
+                        { name: '時尚編輯評測', tag: '年度榜單' }
                     ],
                     tableData: {
                         signature: 'Super Cedar 北國之春',
-                        notes: '玫瑰花瓣、維吉尼亞雪松、白麝香',
-                        price: 'NT$ 5,600 / 50ml',
-                        longevity: '4 – 5 小時',
-                        projection: '輕柔（乾淨偽體香）',
-                        occasion: '四季通勤、辦公室、休閒約會',
-                        rating: '81% 好評 (18筆)'
+                        notes: '維吉尼亞雪松、玫瑰花瓣、海地岩蘭草、絲絨麝香',
+                        price: 'NT$ 6,150 / 50ml',
+                        longevity: '4–5 小時（偏短）',
+                        projection: '輕盈通透（自然偽體香）',
+                        occasion: '春夏日常、白襯衫穿搭、疊香',
+                        rating: '81% 正面（18 筆）'
                     },
                     scenario: {
-                        tag: '日常通勤與新手入門',
-                        desc: '需要四季百搭、乾淨無壓力的辦公室木質香，或習慣與其他香調疊噴者。'
+                        tag: '四季清爽入門',
+                        desc: '偏好俐落乾淨、春夏不悶熱的極簡木質調，或習慣將木質香與他款疊噴，Byredo 最為合適。'
                     }
                 },
                 en: {
-                    subtitle: 'Super Cedar Eau de Parfum',
-                    badge: 'Modern Minimalist',
-                    intro: 'An ode to nostalgic pencil shavings and Nordic timber interiors. Opens with a sheer touch of rose petals before transitioning into crisp Virginia cedarwood, silky white musk, and Haitian vetiver for an effortless, clean woody trail.',
+                    badge: 'Nordic Minimal Cedar',
+                    subtitle: 'Super Cedar · Crisp Rose & Virginia Cedar',
+                    intro: 'Interprets Virginia cedarwood through a minimalist Nordic lens, softened by subtle rose petals and silk musk for a crisp, freshly-sharpened pencil and white-shirt freshness.',
                     metrics: [
-                        { label: 'Scent Complexity', score: 81 },
-                        { label: 'Longevity', score: 68 },
-                        { label: 'Distinctiveness', score: 85 },
-                        { label: 'Daily Wearability', score: 95 },
-                        { label: 'Value for Money', score: 74 }
+                        { label: 'Complexity & Signature', score: 84 },
+                        { label: 'Longevity & Dry-Down', score: 71 },
+                        { label: 'Projection & Presence', score: 72 },
+                        { label: 'Versatility', score: 93 },
+                        { label: 'Value for Money', score: 68 }
                     ],
                     pros: [
-                        'Crisp, all-season versatility makes it the safest crowd-pleasing entry into woody scents',
-                        'Silky musk smooths sharp cedar edges—ideal for offices and close indoor spaces',
-                        'Layers effortlessly with floral or citrus fragrances for custom daily pairings'
+                        'Airy and spotless woody profile that stays refreshing even in warm weather.',
+                        'Effortless skin-scent elegance; excels both solo and as a layering base.',
+                        'Iconic minimalist bottle aesthetics favored by modern urban wearers.'
                     ],
                     cons: [
-                        'Relatively short longevity (4–5 hours), often requiring a midday touch-up',
-                        'Linear, minimalist progression may feel overly simple to seasoned collectors'
+                        'Shorter longevity (~4–5 hours), requiring touch-ups through a full workday.',
+                        'Linear structure may feel too restrained for fans of deep resinous woods.'
                     ],
                     controversies: [
-                        'The literal "pencil shavings" vibe feels nostalgically chic to some, yet plain to others',
-                        'Longevity-to-price ratio for an EDP concentration is frequently debated'
+                        'Signature pencil-shaving cedar note charms minimalists yet divides first-time testers.',
+                        'Price-to-longevity ratio frequently draws debate in enthusiast forums.'
                     ],
                     sources: [
-                        { name: 'Fragrantica', tag: 'Rated 4.12/5' },
-                        { name: 'PTT Perfume Board', tag: 'Beginner Pick' },
-                        { name: 'Dcard Beauty', tag: 'Layering Guide' },
-                        { name: 'GQ Style Review', tag: 'Annual Edit' }
+                        { name: 'Fragrantica Community', tag: '4.1★ / 3.2K' },
+                        { name: 'Parfumo Index', tag: 'Layering Pick' },
+                        { name: 'Editorial Review', tag: 'Annual Edit' }
                     ],
                     tableData: {
-                        signature: 'Super Cedar',
-                        notes: 'Rose Petals, Virginia Cedar, White Musk',
-                        price: 'NT$ 5,600 / 50ml',
-                        longevity: '4 – 5 hrs',
-                        projection: 'Light (Clean Skin)',
-                        occasion: 'All-Season, Office, Casual',
-                        rating: '81% Pos (18)'
+                        signature: 'Super Cedar EDP',
+                        notes: 'Virginia Cedar, Rose Petals, Haitian Vetiver, Silk Musk',
+                        price: 'USD $225 / 50ml',
+                        longevity: '4–5 hrs (Light)',
+                        projection: 'Airy & Clean',
+                        occasion: 'Spring/Summer Daily, Smart Casual, Layering',
+                        rating: '81% Positive (18)'
                     },
                     scenario: {
-                        tag: 'Best Daily & Entry',
-                        desc: 'Built for effortless all-season office wear, woody newcomers, and creative scent layering.'
+                        tag: 'All-Season Minimalist',
+                        desc: 'Pick Byredo if you want an effortless, clean cedar scent that works year-round and layers beautifully.'
                     }
                 }
             },
             {
                 id: 'plan-le-labo',
                 shortTitle: 'Le Labo',
-                sentiment: { positive: 79, negative: 14, neutral: 7, samples: 30 },
+                sentiment: { positive: 86, negative: 8, neutral: 6, samples: 22 },
                 zh: {
-                    subtitle: 'Santal 33 檀香 33',
-                    badge: '潮流指標木質',
-                    intro: '結合澳洲檀香木、雪松、小豆蔻、紫羅蘭與紙莎草皮革氣息，打造出宛如美國西部營火與精品旅宿交織的鮮明風格。線條俐落乾脆，具備極強的記憶點與時尚潮流辨識度。',
+                    badge: '都會皮革檀木',
+                    subtitle: 'Santal 33 檀香 33 · 紙莎草皮革檀木調',
+                    intro: '紐約街頭最具代表性的現代檀香，結合澳洲檀香、紙莎草、紫羅蘭與煙燻皮革，散發乾爽銳利且極富個性的都會摩登木質氣息。',
                     metrics: [
-                        { label: '香氣層次感', score: 87 },
-                        { label: '持香表現', score: 92 },
-                        { label: '高級辨識度', score: 96 },
-                        { label: '日常實穿度', score: 80 },
-                        { label: '入手性價比', score: 66 }
+                        { label: '香氣層次與辨識度', score: 93 },
+                        { label: '留香與尾韻穩定度', score: 92 },
+                        { label: '擴香氣場與存在感', score: 90 },
+                        { label: '四季與場合百搭度', score: 84 },
+                        { label: '價格親和與性價比', score: 65 }
                     ],
                     pros: [
-                        '持香度與擴散力表現頂尖，噴灑在衣物上可延續至隔日',
-                        '極具現代設計感與都會時尚氣息，客製化瓶標體驗加分',
-                        '皮革與乾燥紙莎草結合出獨特的中性冷冽魅力'
+                        '持香力與擴散度在四款中名列前茅，噴在衣物上可留香逾 12 小時。',
+                        '手工現調標籤客製化服務，兼具儀式感與鮮明潮流辨識度。',
+                        '皮革與紙莎草中和檀香暖度，呈現獨特乾爽的都會型格。'
                     ],
                     cons: [
-                        '近年熱度極高，在都會區與精品街頭較容易遇到同款撞香',
-                        '小豆蔻與紙莎草組合對部分嗅覺敏感者略顯銳利'
+                        '極高人氣導致一線城市撞香機率較高。',
+                        '前調小豆蔻與紙莎草對少數嗅覺受體會產生微酸辛辣聯想。'
                     ],
                     controversies: [
-                        '著名的「醃黃瓜（Pickle）」聯想因個人嗅覺受體差異而兩極分化',
-                        '是否過度主流化而失去小眾沙龍定位，在香氛圈討論熱烈'
+                        '著名的「酸黃瓜效應」因個人嗅覺基因而異，強烈建議上身實測。',
+                        '近年被集團收購後，資深玩家常討論風格商業化議題。'
                     ],
                     sources: [
-                        { name: 'Reddit r/fragrance', tag: '熱門話題' },
-                        { name: 'PTT Perfume 板', tag: '撞香討論' },
-                        { name: 'Fragrantica 社群', tag: '評分 4.08/5' },
-                        { name: 'Vogue 香氛特輯', tag: '編輯精選' }
+                        { name: 'Fragrantica 香水社群', tag: '4.2★ / 14K+' },
+                        { name: 'PTT Perfume 版', tag: '熱門對決' },
+                        { name: '專櫃實測回饋', tag: '持香紀錄' }
                     ],
                     tableData: {
                         signature: 'Santal 33 檀香 33',
-                        notes: '澳洲檀香、紙莎草、皮革、小豆蔻',
-                        price: 'NT$ 7,450 / 50ml',
-                        longevity: '8 – 10 小時',
-                        projection: '中高（存在感強烈）',
-                        occasion: '時尚聚會、展演活動、街頭穿搭',
-                        rating: '79% 好評 (30筆)'
+                        notes: '澳洲檀香、紙莎草、雪松、小豆蔻、皮革',
+                        price: 'NT$ 7,250 / 50ml',
+                        longevity: '9–12 小時（極佳）',
+                        projection: '中高辨識（強烈存在感）',
+                        occasion: '創意產業、街頭穿搭、全天候',
+                        rating: '86% 正面（22 筆）'
                     },
                     scenario: {
-                        tag: '極致持香與潮流個性',
-                        desc: '注重全天候持久留香與鮮明時尚記憶點，喜愛冷冽皮革檀木氣息者。'
+                        tag: '超強持香潮流款',
+                        desc: '重視長時間持香與鮮明個性標記，且確認不會觸發酸黃瓜嗅覺聯想時，Le Labo 表現極為搶眼。'
                     }
                 },
                 en: {
-                    subtitle: 'Santal 33 Eau de Parfum',
-                    badge: 'Iconic Trendsetter',
-                    intro: 'Blends Australian sandalwood, cedar, cardamom, violet, and papyrus leather to conjure open-fire warmth and boutique hotel chic. Crisp, assertive, and unmistakably memorable with iconic urban appeal.',
+                    badge: 'Urban Leather Sandalwood',
+                    subtitle: 'Santal 33 · Papyrus, Leather & Sandalwood',
+                    intro: 'An icon of modern urban perfumery combining Australian sandalwood, papyrus, violet, and smoky leather for a crisp, unmistakable, long-lasting statement.',
                     metrics: [
-                        { label: 'Scent Complexity', score: 87 },
-                        { label: 'Longevity', score: 92 },
-                        { label: 'Distinctiveness', score: 96 },
-                        { label: 'Daily Wearability', score: 80 },
-                        { label: 'Value for Money', score: 66 }
+                        { label: 'Complexity & Signature', score: 93 },
+                        { label: 'Longevity & Dry-Down', score: 92 },
+                        { label: 'Projection & Presence', score: 90 },
+                        { label: 'Versatility', score: 84 },
+                        { label: 'Value for Money', score: 65 }
                     ],
                     pros: [
-                        'Standout longevity and strong sillage that lingers on fabrics into the next day',
-                        'Distinctive contemporary edge enhanced by customizable apothecary bottle labels',
-                        'Dry papyrus and leather accord creates a sharp, effortlessly cool unisex signature'
+                        'Outstanding longevity and projection; easily lasts 12+ hours on fabric.',
+                        'Freshly compounded bottles with personalized labels add tactile appeal.',
+                        'Dry leather and papyrus keep sandalwood sharp and modern.'
                     ],
                     cons: [
-                        'High popularity increases the odds of smelling identical to others in urban hotspots',
-                        'Cardamom and papyrus combo can register as slightly sharp to sensitive noses'
+                        'Widespread popularity means higher encounter rate in major cities.',
+                        'Cardamom and papyrus opening can read sharp to certain noses.'
                     ],
                     controversies: [
-                        'The famous "dill pickle" association polarizes wearers depending on scent perception',
-                        'Heated discussions over whether mainstream popularity diluted its niche identity'
+                        'Famous "dill pickle" note perception varies by individual olfactory genetics—always test on skin.',
+                        'Longtime fans occasionally debate post-acquisition commercial ubiquity.'
                     ],
                     sources: [
-                        { name: 'Reddit r/fragrance', tag: 'Trending' },
-                        { name: 'PTT Perfume Board', tag: 'Popularity' },
-                        { name: 'Fragrantica', tag: 'Rated 4.08/5' },
-                        { name: 'Vogue Fragrance', tag: 'Editor Pick' }
+                        { name: 'Fragrantica Community', tag: '4.2★ / 14K+' },
+                        { name: 'Reddit r/fragrance', tag: 'Icon Matchup' },
+                        { name: 'Boutique Wear Log', tag: 'Longevity Test' }
                     ],
                     tableData: {
-                        signature: 'Santal 33',
-                        notes: 'Sandalwood, Papyrus, Leather, Cardamom',
-                        price: 'NT$ 7,450 / 50ml',
-                        longevity: '8 – 10 hrs',
-                        projection: 'Med-High (Strong)',
-                        occasion: 'Fashion Events, Street Style',
-                        rating: '79% Pos (30)'
+                        signature: 'Santal 33 EDP',
+                        notes: 'Australian Sandalwood, Papyrus, Cedar, Cardamom, Leather',
+                        price: 'USD $235 / 50ml',
+                        longevity: '9–12 hrs (Excellent)',
+                        projection: 'Strong & Distinctive',
+                        occasion: 'Creative Work, Streetwear, All-Day',
+                        rating: '86% Positive (22)'
                     },
                     scenario: {
-                        tag: 'Best Longevity & Edge',
-                        desc: 'Ideal for all-day staying power, unmistakable fashion presence, and crisp leather-sandalwood flair.'
+                        tag: 'All-Day Powerhouse',
+                        desc: 'Choose Le Labo when longevity and bold modern identity top your list (after confirming skin compatibility).'
+                    }
+                }
+            },
+            {
+                id: 'plan-diptyque',
+                shortTitle: 'Diptyque',
+                sentiment: { positive: 85, negative: 8, neutral: 7, samples: 19 },
+                zh: {
+                    badge: '溫潤純粹檀香',
+                    subtitle: 'Tam Dao 譚道 · 邁索爾檀木與柏木調',
+                    intro: '致敬東南亞古老聖林的經典純粹木質調，以義大利柏木、桃金孃開啟清爽木香，中後調轉為柔和如奶油般溫潤的邁索爾檀香與雪松，靜雅耐聞。',
+                    metrics: [
+                        { label: '香氣層次與辨識度', score: 88 },
+                        { label: '留香與尾韻穩定度', score: 77 },
+                        { label: '擴香氣場與存在感', score: 75 },
+                        { label: '四季與場合百搭度', score: 90 },
+                        { label: '價格親和與性價比', score: 76 }
+                    ],
+                    pros: [
+                        '還原純粹溫潤的檀木香氣，不帶甜膩粉感，是許多香迷心中的木質調白月光。',
+                        '法式藝文氣質濃厚且平易近人，無論單穿或作為睡前助眠香氛都非常合適。',
+                        '提供淡香水（EDT）與淡香精（EDP）兩種版本，可依濃淡偏好彈性選擇。'
+                    ],
+                    cons: [
+                        '淡香水版本擴香較貼膚，約 4–6 小時後僅餘近距離木質餘韻。',
+                        '對偏好煙燻或辛香料衝擊感的玩家而言，整體風格較為溫和線性。'
+                    ],
+                    controversies: [
+                        'EDT 清爽與 EDP 奶檀厚實兩種版本各有擁護者，盲買時容易選錯濃度。',
+                        '部分使用者認為前調柏木帶有淡淡中藥房木櫃氣息，需實際試香確認偏好。'
+                    ],
+                    sources: [
+                        { name: 'Fragrantica 香水社群', tag: '4.3★ / 8.6K' },
+                        { name: 'PTT Perfume 版', tag: '檀香必推' },
+                        { name: 'Dcard 美妝版', tag: '版本比較' }
+                    ],
+                    tableData: {
+                        signature: 'Tam Dao 譚道',
+                        notes: '邁索爾檀香、柏木、雪松、玫瑰木、白麝香',
+                        price: 'NT$ 6,000 / 75ml',
+                        longevity: '6–7 小時（中等溫潤）',
+                        projection: '溫和優雅（貼膚木香）',
+                        occasion: '日常通勤、圖書館、秋冬針織穿搭',
+                        rating: '85% 正面（19 筆）'
+                    },
+                    scenario: {
+                        tag: '溫潤檀香經典',
+                        desc: '想尋找柔和不具侵略性、帶有溫潤奶檀木質尾韻的經典日常香，Diptyque 表現十分均衡。'
+                    }
+                },
+                en: {
+                    badge: 'Pure Creamy Sandalwood',
+                    subtitle: 'Tam Dao · Mysore Sandalwood & Cypress',
+                    intro: 'An iconic homage to sacred Asian forests, opening with crisp Italian cypress and myrtle before settling into smooth, creamy Mysore sandalwood and cedar.',
+                    metrics: [
+                        { label: 'Complexity & Signature', score: 88 },
+                        { label: 'Longevity & Dry-Down', score: 77 },
+                        { label: 'Projection & Presence', score: 75 },
+                        { label: 'Versatility', score: 90 },
+                        { label: 'Value for Money', score: 76 }
+                    ],
+                    pros: [
+                        'Pure, soothing sandalwood profile without heavy sweetness—a beloved woody benchmark.',
+                        'Effortlessly refined and comforting for office wear, reading, or winding down.',
+                        'Available in both EDT and EDP concentrations to suit light or richer preferences.'
+                    ],
+                    cons: [
+                        'EDT sits close to skin and softens noticeably after 4–6 hours.',
+                        'Calm, linear development may feel understated for fans of bold smoky woods.'
+                    ],
+                    controversies: [
+                        'Ongoing debate between crisp EDT vs. creamier EDP makes blind-buying tricky.',
+                        'Cypress opening occasionally evokes vintage wooden cabinet notes on certain skin types.'
+                    ],
+                    sources: [
+                        { name: 'Fragrantica Community', tag: '4.3★ / 8.6K' },
+                        { name: 'Reddit r/fragrance', tag: 'Sandalwood Pick' },
+                        { name: 'Parfumo Index', tag: 'EDT vs EDP' }
+                    ],
+                    tableData: {
+                        signature: 'Tam Dao EDP',
+                        notes: 'Mysore Sandalwood, Cypress, Cedar, Rosewood, White Musk',
+                        price: 'USD $230 / 75ml',
+                        longevity: '6–7 hrs (Moderate)',
+                        projection: 'Gentle & Refined',
+                        occasion: 'Daily Office, Quiet Focus, Knitwear Season',
+                        rating: '85% Positive (19)'
+                    },
+                    scenario: {
+                        tag: 'Smooth Sandalwood',
+                        desc: 'Choose Diptyque if you want a serene, non-intrusive creamy sandalwood signature for everyday elegance.'
                     }
                 }
             }
         ];
 
         /* =========================================================
-           2. 應用程式狀態管理
+           3. 雙語翻譯與主題切換工具函式
            ========================================================= */
-        const appState = {
-            lang: 'zh',                  // 'zh' | 'en'
-            currentView: 'search',       // 'search' | 'about'
-            sidebarOpen: window.innerWidth >= 768,
-            searchSubmenuOpen: true,
-            plansSubmenuOpen: true,
-            hasSearched: false,
-            activePlans: [],
-            activeCategory: '美妝',
-            activeQuery: '木質調 香水',
-            showSamples: true
-        };
 
         /**
-         * 取得目前語言字典
+         * 取得目前語言對應之詞彙或模板函式
          */
         function t(key) {
-            return (I18N[appState.lang] && I18N[appState.lang][key] !== undefined)
-                ? I18N[appState.lang][key]
-                : I18N.zh[key];
+            const dict = I18N[appState.lang] || I18N.zh;
+            return dict[key] !== undefined ? dict[key] : (I18N.zh[key] || key);
         }
 
         /**
-         * 取得分類在目前語言下的顯示名稱
+         * 取得分類在目前語系下的顯示文字
          */
-        function getCategoryLabel(rawCategory) {
-            return CATEGORY_LABELS[rawCategory] ? CATEGORY_LABELS[rawCategory][appState.lang] : rawCategory;
+        function getCategoryLabel(categoryVal) {
+            const entry = CATEGORY_LABELS[categoryVal];
+            return entry ? (entry[appState.lang] || entry.zh) : categoryVal;
         }
 
-        /* =========================================================
-           3. 初始化、主題與語言控制
-           ========================================================= */
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                // 初始化 Radio 勾選視覺（呈現設計稿的綠色小勾）
-                updateCategoryRadioVisuals();
-                document.querySelectorAll('input[name="category"]').forEach(input => {
-                    input.addEventListener('change', updateCategoryRadioVisuals);
-                });
-
-                // 檢查先前儲存的主題偏好
-                const savedTheme = localStorage.getItem('nodiff-theme');
-                if (savedTheme === 'dark') {
-                    setTheme('dark', false);
-                } else {
-                    setTheme('light', false);
-                }
-
-                // 檢查先前儲存的語言偏好
-                const savedLang = localStorage.getItem('nodiff-lang');
-                setLanguage(savedLang === 'en' ? 'en' : 'zh', false);
-
-                // 依據螢幕寬度初始化側邊欄狀態
-                syncSidebarLayout();
-
-                // 監聽視窗捲動以同步側邊欄高亮項目 (Scrollspy)
-                window.addEventListener('scroll', handleScrollSpy, { passive: true });
-                window.addEventListener('resize', () => {
-                    if (window.innerWidth >= 768) {
-                        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
-                    }
-                });
-            } catch (err) {
-                console.error('NoDiff 初始化發生錯誤:', err);
-            }
-        });
-
         /**
-         * 切換全站語言（CH / EN），自動更新靜態與動態區塊（保留 NoDiff 與 KNOW THE DIFF）
+         * 切換介面語言（CH / EN），同步更新靜態文案與所有動態元件
          */
-        function setLanguage(lang, notify = true) {
-            const targetLang = lang === 'en' ? 'en' : 'zh';
+        function setLanguage(targetLang, silent = false) {
             const prevLang = appState.lang;
-            appState.lang = targetLang;
-            localStorage.setItem('nodiff-lang', targetLang);
+            appState.lang = targetLang === 'en' ? 'en' : 'zh';
 
-            // 更新 HTML lang 屬性與頁面標題
-            document.documentElement.lang = targetLang === 'en' ? 'en' : 'zh-Hant';
+            try {
+                localStorage.setItem('nodiff-lang', appState.lang);
+            } catch (_) {}
+
+            document.documentElement.lang = appState.lang === 'en' ? 'en' : 'zh-Hant';
             document.title = t('pageTitle');
 
-            // 更新設定彈窗中 CH / EN 分段按鈕視覺
-            const chBtn = document.getElementById('lang-ch-btn');
-            const enBtn = document.getElementById('lang-en-btn');
-            const activeTab = ['bg-sand-50', 'dark:bg-sand-800', 'text-terracotta-600', 'dark:text-terracotta-400', 'shadow-sm'];
-            const inactiveTab = ['text-sand-500', 'dark:text-sand-400'];
-
-            if (chBtn && enBtn) {
-                if (targetLang === 'zh') {
-                    chBtn.classList.add(...activeTab);
-                    chBtn.classList.remove(...inactiveTab);
-                    enBtn.classList.remove(...activeTab);
-                    enBtn.classList.add(...inactiveTab);
-                } else {
-                    enBtn.classList.add(...activeTab);
-                    enBtn.classList.remove(...inactiveTab);
-                    chBtn.classList.remove(...activeTab);
-                    chBtn.classList.add(...inactiveTab);
-                }
-            }
-
-            // 若搜尋欄仍是預設關鍵字，隨語言自然切換預設查詢字
-            const searchInput = document.getElementById('search-input');
-            if (searchInput) {
-                const trimmed = searchInput.value.trim();
-                if (trimmed === I18N.zh.defaultQuery || trimmed === I18N.en.defaultQuery || trimmed === '') {
-                    searchInput.value = t('defaultQuery');
-                }
-            }
-            if (appState.activeQuery === I18N.zh.defaultQuery || appState.activeQuery === I18N.en.defaultQuery) {
-                appState.activeQuery = t('defaultQuery');
-            }
-
-            // 套用所有靜態 data-i18n 文字與 placeholder
+            // 更新靜態文字節點
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 const val = t(key);
@@ -1614,6 +1720,8 @@
                     el.textContent = val;
                 }
             });
+
+            // 更新含富文本 HTML 的靜態節點
             document.querySelectorAll('[data-i18n-html]').forEach(el => {
                 const key = el.getAttribute('data-i18n-html');
                 const val = t(key);
@@ -1621,6 +1729,8 @@
                     el.innerHTML = val;
                 }
             });
+
+            // 更新輸入框 placeholder
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                 const key = el.getAttribute('data-i18n-placeholder');
                 const val = t(key);
@@ -1629,151 +1739,202 @@
                 }
             });
 
-            // 更新行動端條件折疊鈕文字
+            // 若搜尋輸入框仍為預設範例字詞，隨語系同步切換
+            const searchInput = document.getElementById('search-input');
+            if (searchInput && (searchInput.value === I18N[prevLang].defaultQuery || !searchInput.value.trim())) {
+                searchInput.value = t('defaultQuery');
+                if (!appState.hasSearched) {
+                    appState.activeQuery = t('defaultQuery');
+                }
+            }
+
+            // 更新設定彈窗中 CH / EN 按鈕高亮狀態
+            const chBtn = document.getElementById('lang-ch-btn');
+            const enBtn = document.getElementById('lang-en-btn');
+            const activeClasses = ['bg-sand-50', 'dark:bg-sand-800', 'text-terracotta-600', 'dark:text-terracotta-400', 'shadow-sm'];
+            const inactiveClasses = ['text-sand-500', 'dark:text-sand-400'];
+
+            if (chBtn && enBtn) {
+                if (appState.lang === 'zh') {
+                    chBtn.classList.add(...activeClasses);
+                    chBtn.classList.remove(...inactiveClasses);
+                    enBtn.classList.remove(...activeClasses);
+                    enBtn.classList.add(...inactiveClasses);
+                } else {
+                    enBtn.classList.add(...activeClasses);
+                    enBtn.classList.remove(...inactiveClasses);
+                    chBtn.classList.remove(...activeClasses);
+                    chBtn.classList.add(...inactiveClasses);
+                }
+            }
+
+            // 更新行動端條件收合鈕文字
             const collapseBtn = document.getElementById('mobile-header-collapse-btn');
             if (collapseBtn) {
                 collapseBtn.textContent = isMobileSearchCompact ? t('expandCriteria') : t('collapseCriteria');
             }
 
+            // 若處於搜尋策略預覽階段，同步切換策略卡語言
+            if (appState.phase === 'strategy' && appState.strategyResponse) {
+                const template = MOCK_STRATEGY_API[appState.lang];
+                const prevTemplate = MOCK_STRATEGY_API[prevLang];
+                // 若使用者尚未手動修改過預設關鍵詞，則一併切換成對應語言關鍵詞
+                const isDefaultKeywords = JSON.stringify(appState.strategyResponse.keywords) === JSON.stringify(prevTemplate.keywords);
+                appState.strategyResponse = {
+                    is_searchable: appState.strategyResponse.is_searchable,
+                    search_direction: template.search_direction,
+                    keywords: isDefaultKeywords ? [...template.keywords] : [...appState.strategyResponse.keywords],
+                    suggestion: template.suggestion
+                };
+                renderStrategyCard();
+            }
+
             // 若已經搜尋過，即時以新語言重新渲染卡片、比對表、結論與報告標籤
             if (appState.hasSearched && appState.activePlans.length > 0) {
                 const catLabel = getCategoryLabel(appState.activeCategory);
-                document.getElementById('report-meta-badge').textContent =
-                    `${catLabel} · ${appState.activeQuery} · ${appState.activePlans.length} ${t('metaPlansUnit')}`;
+                const metaBadge = document.getElementById('report-meta-badge');
+                if (metaBadge) {
+                    metaBadge.textContent = `${catLabel} · ${appState.activeQuery} · ${appState.activePlans.length} ${t('metaPlansUnit')}`;
+                }
                 renderSidebarPlans(appState.activePlans);
                 renderPlanCards(appState.activePlans);
                 renderComparisonTable(appState.activePlans);
                 renderConclusion(appState.activePlans, appState.activeCategory, appState.activeQuery);
                 handleScrollSpy();
-            } else {
-                renderSidebarPlans([]);
             }
 
-            if (notify && prevLang !== targetLang) {
+            if (!silent) {
                 showToast(t('toastLangSwitched'));
             }
         }
 
         /**
-         * 更新分類單選圓點樣式（選中時顯示精準鼠尾草綠勾勾）
+         * 切換日／夜間模式
          */
-        function updateCategoryRadioVisuals() {
-            document.querySelectorAll('.category-pill').forEach(label => {
-                const input = label.querySelector('input[type="radio"]');
-                const dot = label.querySelector('.radio-dot');
+        function setTheme(mode, silent = false) {
+            const isDark = mode === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+
+            try {
+                localStorage.setItem('nodiff-theme', isDark ? 'dark' : 'light');
+            } catch (_) {}
+
+            const lightBtn = document.getElementById('theme-light-btn');
+            const darkBtn = document.getElementById('theme-dark-btn');
+
+            if (lightBtn && darkBtn) {
+                if (isDark) {
+                    lightBtn.classList.remove('bg-sand-50', 'text-terracotta-600', 'shadow-sm');
+                    lightBtn.classList.add('text-sand-400');
+                    darkBtn.classList.add('bg-sand-800', 'text-terracotta-400', 'shadow-sm');
+                    darkBtn.classList.remove('text-sand-500');
+                } else {
+                    lightBtn.classList.add('bg-sand-50', 'text-terracotta-600', 'shadow-sm');
+                    lightBtn.classList.remove('text-sand-400');
+                    darkBtn.classList.remove('bg-sand-800', 'text-terracotta-400', 'shadow-sm');
+                    darkBtn.classList.add('text-sand-500');
+                }
+            }
+
+            if (!silent) {
+                showToast(isDark ? t('toastDark') : t('toastLight'));
+            }
+        }
+
+        /* =========================================================
+           4. 側邊欄收合、分類單選視覺與頁面平滑捲動導覽
+           ========================================================= */
+
+        /**
+         * 更新分類單選圓點樣式（選中時呈現手繪稿風格之鼠尾草綠勾選）
+         */
+        function updateCategoryRadioStyles() {
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                const input = pill.querySelector('input[type="radio"]');
+                const dot = pill.querySelector('.radio-dot');
+                if (!input || !dot) return;
+
                 if (input.checked) {
-                    dot.classList.add('border-sage-500', 'bg-sage-500', 'text-white');
+                    dot.classList.add('bg-sage-500', 'border-sage-500', 'text-sand-50');
                     dot.classList.remove('border-sand-400/70');
                     dot.innerHTML = `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                    pill.classList.add('text-sand-900', 'dark:text-sand-50', 'font-semibold');
                 } else {
-                    dot.classList.remove('border-sage-500', 'bg-sage-500', 'text-white');
+                    dot.classList.remove('bg-sage-500', 'border-sage-500', 'text-sand-50');
                     dot.classList.add('border-sand-400/70');
                     dot.innerHTML = '';
+                    pill.classList.remove('text-sand-900', 'dark:text-sand-50', 'font-semibold');
                 }
             });
         }
 
         /**
-         * 切換淺色 / 深色模式
+         * 側邊欄展開／收合控制（同時相容桌面與行動版）
          */
-        function setTheme(mode, notify = true) {
-            const html = document.documentElement;
-            const lightBtn = document.getElementById('theme-light-btn');
-            const darkBtn = document.getElementById('theme-dark-btn');
-
-            if (mode === 'dark') {
-                html.classList.add('dark');
-                localStorage.setItem('nodiff-theme', 'dark');
-                lightBtn.classList.remove('bg-sand-50', 'shadow-sm', 'text-terracotta-600');
-                lightBtn.classList.add('text-sand-400');
-                darkBtn.classList.add('bg-sand-800', 'shadow-sm', 'text-terracotta-400');
-                darkBtn.classList.remove('text-sand-500');
-            } else {
-                html.classList.remove('dark');
-                localStorage.setItem('nodiff-theme', 'light');
-                lightBtn.classList.add('bg-sand-50', 'shadow-sm', 'text-terracotta-600');
-                lightBtn.classList.remove('text-sand-400');
-                darkBtn.classList.remove('bg-sand-800', 'shadow-sm', 'text-terracotta-400');
-                darkBtn.classList.add('text-sand-500');
-            }
-
-            if (notify) {
-                showToast(mode === 'dark' ? t('toastDark') : t('toastLight'));
-            }
-        }
-
-        /* =========================================================
-           4. 側邊欄展開 / 收合 與 樹狀導覽控制
-           ========================================================= */
         function toggleSidebar(forceState) {
             appState.sidebarOpen = typeof forceState === 'boolean' ? forceState : !appState.sidebarOpen;
-            syncSidebarLayout();
-        }
 
-        function syncSidebarLayout() {
             const sidebar = document.getElementById('sidebar');
             const mainWrapper = document.getElementById('main-wrapper');
             const reopenBtn = document.getElementById('reopen-sidebar-btn');
             const backdrop = document.getElementById('mobile-sidebar-backdrop');
-            const isMobile = window.innerWidth < 768;
+            const isDesktop = window.innerWidth >= 768;
 
             if (appState.sidebarOpen) {
                 sidebar.classList.remove('-translate-x-full');
-                sidebar.classList.add('translate-x-0');
-                reopenBtn.classList.add('hidden');
-                if (isMobile) {
-                    backdrop.classList.remove('hidden');
-                } else {
+                if (isDesktop) {
                     mainWrapper.classList.add('md:ml-64');
                     backdrop.classList.add('hidden');
+                } else {
+                    backdrop.classList.remove('hidden');
                 }
+                reopenBtn.classList.add('hidden');
             } else {
                 sidebar.classList.add('-translate-x-full');
-                sidebar.classList.remove('translate-x-0');
                 mainWrapper.classList.remove('md:ml-64');
                 backdrop.classList.add('hidden');
-                // 桌機模式收合時顯示左上角展開按鈕
                 reopenBtn.classList.remove('hidden');
             }
         }
 
         /**
-         * 切換主視圖：關於 vs 搜尋
+         * 切換主視圖：'search'（搜尋工作台）或 'about'（關於頁面）
          */
         function switchView(view) {
             appState.currentView = view;
-            const searchView = document.getElementById('view-search');
-            const aboutView = document.getElementById('view-about');
-            const navAbout = document.getElementById('nav-about');
-            const navSearch = document.getElementById('nav-search');
 
-            const activeClasses = ['bg-sand-50', 'dark:bg-sand-800/90', 'text-sand-900', 'dark:text-sand-50', 'border', 'border-sand-200/90', 'dark:border-sand-700/80', 'font-semibold', 'shadow-xs'];
-            const inactiveClasses = ['text-sand-700', 'dark:text-sand-300', 'font-medium', 'border-transparent'];
+            const viewSearch = document.getElementById('view-search');
+            const viewAbout = document.getElementById('view-about');
+            const navSearch = document.getElementById('nav-search');
+            const navAbout = document.getElementById('nav-about');
+
+            const activeNavCls = ['bg-sand-50', 'dark:bg-sand-800/90', 'text-sand-900', 'dark:text-sand-50', 'border', 'border-sand-200/90', 'dark:border-sand-700/80', 'shadow-xs', 'font-semibold'];
+            const inactiveNavCls = ['text-sand-700', 'dark:text-sand-300', 'hover:bg-sand-200/70', 'dark:hover:bg-sand-800/80', 'font-medium'];
 
             if (view === 'about') {
-                searchView.classList.add('hidden');
-                aboutView.classList.remove('hidden');
-                navAbout.classList.add(...activeClasses);
-                navAbout.classList.remove(...inactiveClasses);
-                navSearch.classList.remove(...activeClasses);
-                navSearch.classList.add(...inactiveClasses);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                viewSearch.classList.add('hidden');
+                viewAbout.classList.remove('hidden');
+                navAbout.classList.add(...activeNavCls);
+                navAbout.classList.remove(...inactiveNavCls);
+                navSearch.classList.remove(...activeNavCls);
+                navSearch.classList.add(...inactiveNavCls);
             } else {
-                aboutView.classList.add('hidden');
-                searchView.classList.remove('hidden');
-                navSearch.classList.add(...activeClasses);
-                navSearch.classList.remove(...inactiveClasses);
-                navAbout.classList.remove(...activeClasses);
-                navAbout.classList.add(...inactiveClasses);
+                viewAbout.classList.add('hidden');
+                viewSearch.classList.remove('hidden');
+                navSearch.classList.add(...activeNavCls);
+                navSearch.classList.remove(...inactiveNavCls);
+                navAbout.classList.remove(...activeNavCls);
+                navAbout.classList.add(...inactiveNavCls);
             }
 
             if (window.innerWidth < 768) {
                 toggleSidebar(false);
             }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /**
-         * 點擊側邊欄「搜尋」：若在關於頁則切換回搜尋並展開；若已在搜尋頁則切換展開／收合子選單
+         * 點擊側邊欄「搜尋」：若在關於頁先切回搜尋頁，否則展開／收合子樹
          */
         function handleSearchNavClick() {
             if (appState.currentView !== 'search') {
@@ -1786,43 +1947,36 @@
         }
 
         /**
-         * 點擊側邊欄「方案」：展開或收合動態方案標題
+         * 點擊側邊欄「方案」：展開／收合動態方案清單
          */
         function togglePlansSubmenu() {
-            if (appState.currentView !== 'search') {
-                switchView('search');
-            }
             appState.plansSubmenuOpen = !appState.plansSubmenuOpen;
             updateSubmenuVisuals();
         }
 
+        /**
+         * 同步側邊欄子選單展開與箭頭旋轉狀態
+         */
         function updateSubmenuVisuals() {
-            const subSearch = document.getElementById('submenu-search');
-            const caretSearch = document.getElementById('caret-search');
-            const subPlans = document.getElementById('submenu-plans');
-            const caretPlans = document.getElementById('caret-plans');
+            const searchMenu = document.getElementById('submenu-search');
+            const searchCaret = document.getElementById('caret-search');
+            const plansMenu = document.getElementById('submenu-plans');
+            const plansCaret = document.getElementById('caret-plans');
 
-            if (appState.searchSubmenuOpen) {
-                subSearch.classList.remove('hidden');
-                caretSearch.classList.remove('-rotate-90');
-            } else {
-                subSearch.classList.add('hidden');
-                caretSearch.classList.add('-rotate-90');
+            if (searchMenu && searchCaret) {
+                searchMenu.classList.toggle('hidden', !appState.searchSubmenuOpen);
+                searchCaret.classList.toggle('-rotate-90', !appState.searchSubmenuOpen);
             }
-
-            if (appState.plansSubmenuOpen) {
-                subPlans.classList.remove('hidden');
-                caretPlans.classList.remove('-rotate-90');
-            } else {
-                subPlans.classList.add('hidden');
-                caretPlans.classList.add('-rotate-90');
+            if (plansMenu && plansCaret) {
+                plansMenu.classList.toggle('hidden', !appState.plansSubmenuOpen);
+                plansCaret.classList.toggle('-rotate-90', !appState.plansSubmenuOpen);
             }
         }
 
         /**
-         * 平滑捲動至指定區塊（方案卡、比對表、結論）
+         * 平滑捲動至指定方案卡片、比對表或結論區塊（自動扣除置頂搜尋列高度）
          */
-        function scrollToSection(elementId) {
+        function scrollToSection(sectionId) {
             if (appState.currentView !== 'search') {
                 switchView('search');
             }
@@ -1832,13 +1986,19 @@
                 return;
             }
 
-            const target = document.getElementById(elementId);
-            if (target) {
-                const headerHeight = document.getElementById('sticky-search-header').offsetHeight || 160;
-                const y = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
-                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-                highlightSidebarItem(elementId);
-            }
+            const targetEl = document.getElementById(sectionId);
+            if (!targetEl) return;
+
+            const header = document.getElementById('sticky-search-header');
+            const headerHeight = header ? header.offsetHeight : 160;
+            const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+
+            window.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: 'smooth'
+            });
+
+            highlightSidebarItem(sectionId);
 
             if (window.innerWidth < 768) {
                 toggleSidebar(false);
@@ -1846,8 +2006,75 @@
         }
 
         /* =========================================================
-           5. 搜尋觸發與動態渲染假資料（圖二、圖三、圖四）
+           5. 兩階段搜尋流程：
+              階段一（按下 Search）：Loading + 預估時間 → 策略確認卡 (API JSON)
+              階段二（按下確認搜尋）：Loading + 預估時間 → 完整方案比對報告
            ========================================================= */
+
+        /**
+         * 清除前一次未完成的載入計時器，避免快速重複點擊造成狀態錯亂
+         */
+        function clearLoadingTimers() {
+            appState.loadingTimers.forEach(id => clearTimeout(id));
+            appState.loadingTimers = [];
+        }
+
+        /**
+         * 啟動帶有預估倒數秒數與進度條的 Loading 過場
+         */
+        function runLoadingSequence({ phaseTag, descText, durationMs, etaSeconds, onComplete }) {
+            clearLoadingTimers();
+            appState.phase = 'loading';
+
+            const scopeIcon = document.getElementById('scope-icon');
+            const searchBtnLabel = document.getElementById('search-btn-label');
+            const emptyState = document.getElementById('empty-state');
+            const strategyState = document.getElementById('strategy-state');
+            const loadingState = document.getElementById('loading-state');
+            const resultsContainer = document.getElementById('results-container');
+            const loadingPhaseTag = document.getElementById('loading-phase-tag');
+            const loadingDesc = document.getElementById('loading-desc');
+            const loadingEtaText = document.getElementById('loading-eta-text');
+            const progressBar = document.getElementById('loading-progress-bar');
+
+            scopeIcon.classList.add('animate-scope-lock');
+            searchBtnLabel.textContent = t('btnScanning');
+            loadingPhaseTag.textContent = phaseTag;
+            loadingDesc.textContent = descText;
+            loadingEtaText.textContent = t('loadingEtaFmt')(etaSeconds);
+            progressBar.style.width = '18%';
+
+            emptyState.classList.add('hidden');
+            strategyState.classList.add('hidden');
+            resultsContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+
+            // 動態更新進度條與預估剩餘時間
+            const t1 = setTimeout(() => {
+                progressBar.style.width = '62%';
+                if (etaSeconds > 1) {
+                    loadingEtaText.textContent = t('loadingEtaFmt')(Math.max(1, etaSeconds - 1));
+                }
+            }, Math.floor(durationMs * 0.42));
+
+            const t2 = setTimeout(() => {
+                progressBar.style.width = '92%';
+            }, Math.floor(durationMs * 0.78));
+
+            const tDone = setTimeout(() => {
+                progressBar.style.width = '100%';
+                scopeIcon.classList.remove('animate-scope-lock');
+                searchBtnLabel.textContent = t('btnSearch');
+                loadingState.classList.add('hidden');
+                onComplete();
+            }, durationMs);
+
+            appState.loadingTimers.push(t1, t2, tDone);
+        }
+
+        /**
+         * 階段一：點擊頂部 Search → 顯示 Loading + 預估時間 → 呈現策略確認資料卡
+         */
         function handleSearchSubmit(event) {
             event.preventDefault();
 
@@ -1858,68 +2085,316 @@
 
                 const selectedCategory = categoryInput ? categoryInput.value : '美妝';
                 const queryText = queryInput.value.trim() || t('defaultQuery');
-                const count = Math.min(Math.max(parseInt(countSelect.value, 10) || 3, 2), MOCK_PLANS_DB.length);
+                const count = Math.min(Math.max(parseInt(countSelect.value, 10) || 3, 3), MOCK_PLANS_DB.length);
 
                 appState.activeCategory = selectedCategory;
                 appState.activeQuery = queryText;
-                appState.activePlans = MOCK_PLANS_DB.slice(0, count);
+                appState.activeCount = count;
+                appState.isAddingKeyword = false;
 
                 const catLabel = getCategoryLabel(selectedCategory);
 
-                // 啟動精準瞄準過場動畫
-                const scopeIcon = document.getElementById('scope-icon');
-                const searchBtnLabel = document.getElementById('search-btn-label');
-                const emptyState = document.getElementById('empty-state');
-                const loadingState = document.getElementById('loading-state');
-                const resultsContainer = document.getElementById('results-container');
-                const loadingDesc = document.getElementById('loading-desc');
+                // 執行階段一 Loading（預估約 2 秒，模擬呼叫策略分析 API）
+                runLoadingSequence({
+                    phaseTag: t('loadingPhaseStrategy'),
+                    descText: t('loadingStrategyDesc')(catLabel, queryText),
+                    durationMs: 1400,
+                    etaSeconds: 2,
+                    onComplete: () => {
+                        // 模擬從 API 取得 JSON 回傳（深拷貝避免汙染預設假資料）
+                        const apiJson = MOCK_STRATEGY_API[appState.lang];
+                        appState.strategyResponse = {
+                            is_searchable: apiJson.is_searchable,
+                            search_direction: apiJson.search_direction,
+                            keywords: [...apiJson.keywords],
+                            suggestion: apiJson.suggestion
+                        };
+                        appState.phase = 'strategy';
+                        renderStrategyCard();
 
-                scopeIcon.classList.add('animate-scope-lock');
-                searchBtnLabel.textContent = t('btnScanning');
-                loadingDesc.textContent = t('loadingFmt')(catLabel, queryText, count);
-
-                emptyState.classList.add('hidden');
-                resultsContainer.classList.add('hidden');
-                loadingState.classList.remove('hidden');
-
-                // 模擬極速分析（520ms）後呈現完整一頁式比對報告
-                setTimeout(() => {
-                    scopeIcon.classList.remove('animate-scope-lock');
-                    searchBtnLabel.textContent = t('btnSearch');
-                    loadingState.classList.add('hidden');
-                    resultsContainer.classList.remove('hidden');
-
-                    appState.hasSearched = true;
-                    appState.searchSubmenuOpen = true;
-                    appState.plansSubmenuOpen = true;
-                    updateSubmenuVisuals();
-
-                    // 更新報告元資訊
-                    document.getElementById('report-meta-badge').textContent = `${getCategoryLabel(selectedCategory)} · ${queryText} · ${count} ${t('metaPlansUnit')}`;
-                    const now = new Date();
-                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-                    document.getElementById('report-timestamp').textContent = `SYNC ${timeStr}`;
-
-                    // 依序渲染側邊欄動態方案、圖二資料卡、圖三比對表、圖四結論
-                    renderSidebarPlans(appState.activePlans);
-                    renderPlanCards(appState.activePlans);
-                    renderComparisonTable(appState.activePlans);
-                    renderConclusion(appState.activePlans, selectedCategory, queryText);
-
-                    // 行動裝置顯示快速收合搜尋條件按鈕
-                    const collapseBtn = document.getElementById('mobile-header-collapse-btn');
-                    collapseBtn.classList.remove('hidden');
-                    collapseBtn.textContent = isMobileSearchCompact ? t('expandCriteria') : t('collapseCriteria');
-
-                    // 預設高亮第一個方案
-                    if (appState.activePlans.length > 0) {
-                        highlightSidebarItem(appState.activePlans[0].id);
+                        const strategyState = document.getElementById('strategy-state');
+                        strategyState.classList.remove('hidden');
                     }
-
-                    showToast(t('toastSearchDone')(queryText, count));
-                }, 520);
+                });
             } catch (err) {
-                console.error('搜尋渲染錯誤:', err);
+                console.error('搜尋策略解析錯誤:', err);
+                showToast(t('toastSearchError'));
+            }
+        }
+
+        /**
+         * 渲染搜尋策略確認資料卡（01 第一性原則方向 / 02 建議關鍵字 / 03 搜尋改善建議）
+         */
+        function renderStrategyCard() {
+            const container = document.getElementById('strategy-state');
+            const data = appState.strategyResponse;
+            if (!container || !data) return;
+
+            const isSearchable = Boolean(data.is_searchable);
+            // 若 is_searchable === false，使用橘紅粗體字；若為 true，使用溫潤灰棕色字體
+            const suggestionTextClass = isSearchable
+                ? 'text-sand-600 dark:text-sand-300 font-normal'
+                : 'text-[#C84B31] dark:text-[#F0785E] font-bold';
+
+            const statusBadgeClass = isSearchable
+                ? 'bg-sage-50 dark:bg-sage-600/20 text-sage-600 dark:text-sage-400 border-sage-200/80 dark:border-sage-600/35'
+                : 'bg-[#FDEEE9] dark:bg-[#3A221D] text-[#C84B31] dark:text-[#F0785E] border-[#EAB4A5] dark:border-[#C84B31]/50';
+
+            const statusDotClass = isSearchable ? 'bg-sage-500' : 'bg-[#C84B31]';
+            const statusText = isSearchable ? t('strategySearchableYes') : t('strategySearchableNo');
+            const catLabel = getCategoryLabel(appState.activeCategory);
+
+            container.innerHTML = `
+                <article class="relative rounded-2xl bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700/80 shadow-card overflow-hidden">
+                    <!-- 頂部細緻暖色科技光條 -->
+                    <div class="h-[2.5px] w-full bg-gradient-to-r from-terracotta-500 via-ochre-400 to-sage-500"></div>
+
+                    <!-- 卡片頁首：標題、查詢標籤與 is_searchable 狀態 -->
+                    <div class="px-6 sm:px-7 py-4 border-b border-sand-200/80 dark:border-sand-700/70 flex flex-wrap items-center justify-between gap-3 bg-sand-100/45 dark:bg-sand-900/25">
+                        <div>
+                            <p class="text-[10px] font-mono font-semibold tracking-[0.2em] uppercase text-terracotta-600 dark:text-terracotta-400">${t('strategyHeaderTag')}</p>
+                            <h2 class="text-lg font-bold text-sand-900 dark:text-sand-50 mt-0.5 flex items-center gap-2">
+                                <span>${t('strategyHeaderTitle')}</span>
+                                <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-md bg-sand-150 dark:bg-sand-800 text-sand-600 dark:text-sand-300 border border-sand-200 dark:border-sand-700">${catLabel} · ${appState.activeQuery}</span>
+                            </h2>
+                        </div>
+
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${statusBadgeClass}">
+                            <span class="w-1.5 h-1.5 rounded-full ${statusDotClass}"></span>
+                            <span>${statusText}</span>
+                        </span>
+                    </div>
+
+                    <!-- 卡片內容三段結構 -->
+                    <div class="divide-y divide-sand-200/80 dark:divide-sand-700/70">
+
+                        <!-- 01. 第一性原則搜尋方向 -->
+                        <div class="px-6 sm:px-7 py-5">
+                            <h3 class="text-sm font-bold text-sand-900 dark:text-sand-50 flex items-center gap-2 mb-2.5">
+                                <span class="w-6 h-6 rounded-lg bg-terracotta-100 dark:bg-terracotta-700/30 text-terracotta-700 dark:text-terracotta-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">01</span>
+                                <span>${t('strategySec01').replace(/^01\.\s*/, '')}</span>
+                            </h3>
+                            <p class="text-sm text-sand-700 dark:text-sand-200 leading-relaxed pl-8">
+                                ${data.search_direction}
+                            </p>
+                        </div>
+
+                        <!-- 02. 建議搜尋關鍵字（圓角小方塊 + x 移除 + 點擊新增關鍵詞） -->
+                        <div class="px-6 sm:px-7 py-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <h3 class="text-sm font-bold text-sand-900 dark:text-sand-50 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-sage-100 dark:bg-sage-600/25 text-sage-600 dark:text-sage-400 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">02</span>
+                                    <span>${t('strategySec02').replace(/^02\.\s*/, '')}</span>
+                                </h3>
+                                <span class="text-[11px] font-mono text-sand-500 dark:text-sand-400">${t('keywordsCountFmt')(data.keywords.length)}</span>
+                            </div>
+
+                            <div class="pl-8 flex flex-wrap items-center gap-2">
+                                ${data.keywords.length > 0
+                                    ? data.keywords.map((kw, idx) => `
+                                        <span class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-lg bg-sand-150/90 dark:bg-sand-800 border border-sand-300/80 dark:border-sand-600 text-xs sm:text-[13px] font-medium text-sand-800 dark:text-sand-100 shadow-2xs hover:border-terracotta-400 transition-colors">
+                                            <span>${escapeHTML(kw)}</span>
+                                            <button type="button" onclick="removeStrategyKeyword(${idx})" aria-label="Remove ${escapeHTML(kw)}"
+                                                class="p-0.5 rounded-md text-sand-500 dark:text-sand-400 hover:bg-clay-100 dark:hover:bg-clay-600/30 hover:text-clay-600 dark:hover:text-clay-400 transition-colors cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                                </svg>
+                                            </button>
+                                        </span>
+                                    `).join('')
+                                    : `<span class="text-xs italic text-sand-500 dark:text-sand-400 py-1">${t('keywordsEmptyHint')}</span>`
+                                }
+
+                                <!-- 行內新增關鍵詞輸入框 或「+ 點擊新增關鍵詞」按鈕 -->
+                                ${appState.isAddingKeyword ? `
+                                    <form onsubmit="submitNewKeyword(event)" class="inline-flex items-center gap-1.5">
+                                        <input id="new-keyword-input" type="text" placeholder="${t('addKeywordPlaceholder')}" maxlength="30"
+                                            onkeydown="if(event.key==='Escape'){toggleAddKeywordMode(false);}"
+                                            class="px-3 py-1.5 rounded-lg bg-sand-50 dark:bg-sand-900 border border-terracotta-400 text-xs sm:text-[13px] text-sand-900 dark:text-sand-50 placeholder-sand-400 focus:outline-none focus:shadow-glow w-44 sm:w-52">
+                                        <button type="submit"
+                                            class="px-2.5 py-1.5 rounded-lg bg-terracotta-500 hover:bg-terracotta-600 text-sand-50 text-xs font-semibold transition-colors cursor-pointer">
+                                            ${t('btnAddConfirm')}
+                                        </button>
+                                        <button type="button" onclick="toggleAddKeywordMode(false)"
+                                            class="px-2 py-1.5 rounded-lg bg-sand-150 dark:bg-sand-800 text-sand-600 dark:text-sand-300 hover:bg-sand-200 dark:hover:bg-sand-700 text-xs font-medium transition-colors cursor-pointer">
+                                            ${t('btnCancel')}
+                                        </button>
+                                    </form>
+                                ` : `
+                                    <button type="button" onclick="toggleAddKeywordMode(true)"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-terracotta-400/80 dark:border-terracotta-500/60 bg-terracotta-50/50 dark:bg-terracotta-700/15 text-xs sm:text-[13px] font-medium text-terracotta-700 dark:text-terracotta-300 hover:bg-terracotta-100/70 dark:hover:bg-terracotta-700/30 hover:border-terracotta-500 transition-all cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                        <span>${t('btnAddKeyword')}</span>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+
+                        <!-- 03. 搜尋改善建議（is_searchable=false 時為橘紅粗體，true 則為灰棕色字體） -->
+                        <div class="px-6 sm:px-7 py-5 ${isSearchable ? '' : 'bg-[#FDEEE9]/45 dark:bg-[#3A221D]/30'}">
+                            <h3 class="text-sm font-bold text-sand-900 dark:text-sand-50 flex items-center gap-2 mb-2.5">
+                                <span class="w-6 h-6 rounded-lg ${isSearchable ? 'bg-ochre-100 dark:bg-ochre-600/25 text-ochre-600 dark:text-ochre-400' : 'bg-[#FBDCD3] dark:bg-[#52271E] text-[#C84B31] dark:text-[#F0785E]'} font-mono text-[11px] font-bold flex items-center justify-center shrink-0">03</span>
+                                <span>${t('strategySec03').replace(/^03\.\s*/, '')}</span>
+                            </h3>
+                            <p class="text-sm leading-relaxed pl-8 ${suggestionTextClass}">
+                                ${data.suggestion}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 卡片底部動作列：確認搜尋按鈕 -->
+                    <div class="px-6 sm:px-7 py-4 bg-sand-100/65 dark:bg-sand-900/40 border-t border-sand-200/80 dark:border-sand-700/70 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-xs font-mono text-sand-500 dark:text-sand-400">
+                            <span class="w-2 h-2 rounded-full bg-terracotta-500/80"></span>
+                            <span>TARGET: ${appState.activeCount} ${t('metaPlansUnit')}</span>
+                        </div>
+
+                        <button type="button" onclick="confirmAndExecuteSearch()"
+                            class="group px-6 py-2.5 rounded-xl bg-sand-800 hover:bg-terracotta-600 dark:bg-terracotta-500 dark:hover:bg-terracotta-400 text-sand-50 text-sm font-semibold tracking-wider shadow-soft hover:shadow-card transition-all active:scale-[0.98] inline-flex items-center gap-2 cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>${t('btnConfirmSearch')}</span>
+                            <svg class="w-3.5 h-3.5 opacity-80 group-hover:translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </article>
+            `;
+
+            // 若剛切換為新增模式，自動聚焦至輸入框
+            if (appState.isAddingKeyword) {
+                const input = document.getElementById('new-keyword-input');
+                if (input) input.focus();
+            }
+        }
+
+        /**
+         * 簡易 HTML 跳脫，確保使用者自訂輸入之關鍵詞安全渲染
+         */
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * 移除策略卡中指定的建議關鍵詞
+         */
+        function removeStrategyKeyword(index) {
+            if (!appState.strategyResponse) return;
+            const removed = appState.strategyResponse.keywords.splice(index, 1)[0];
+            renderStrategyCard();
+            if (removed) {
+                showToast(t('toastKeywordRemoved')(removed));
+            }
+        }
+
+        /**
+         * 開關「點擊新增關鍵詞」行內輸入列
+         */
+        function toggleAddKeywordMode(show) {
+            appState.isAddingKeyword = Boolean(show);
+            renderStrategyCard();
+        }
+
+        /**
+         * 送出使用者自行新增的關鍵詞
+         */
+        function submitNewKeyword(event) {
+            event.preventDefault();
+            if (!appState.strategyResponse) return;
+
+            const input = document.getElementById('new-keyword-input');
+            const val = input ? input.value.trim() : '';
+            if (!val) {
+                appState.isAddingKeyword = false;
+                renderStrategyCard();
+                return;
+            }
+
+            if (appState.strategyResponse.keywords.includes(val)) {
+                showToast(t('toastKeywordDuplicate'));
+                if (input) input.focus();
+                return;
+            }
+
+            appState.strategyResponse.keywords.push(val);
+            appState.isAddingKeyword = false;
+            renderStrategyCard();
+            showToast(t('toastKeywordAdded')(val));
+        }
+
+        /**
+         * 階段二：點擊「確認搜尋」→ 顯示比對 Loading + 預估時間 → 展開完整資料卡、比對表與結論
+         */
+        function confirmAndExecuteSearch() {
+            try {
+                const keywords = appState.strategyResponse ? appState.strategyResponse.keywords : [];
+                if (keywords.length === 0) {
+                    showToast(t('toastKeywordNeedOne'));
+                    return;
+                }
+
+                const selectedCategory = appState.activeCategory;
+                const queryText = keywords.join(' ');
+                const count = appState.activeCount;
+                const catLabel = getCategoryLabel(selectedCategory);
+
+                appState.activeQuery = queryText;
+                appState.activePlans = MOCK_PLANS_DB.slice(0, count);
+
+                runLoadingSequence({
+                    phaseTag: t('loadingPhaseMatrix'),
+                    descText: t('loadingFmt')(catLabel, queryText, count),
+                    durationMs: 1200,
+                    etaSeconds: 2,
+                    onComplete: () => {
+                        const resultsContainer = document.getElementById('results-container');
+                        resultsContainer.classList.remove('hidden');
+
+                        appState.phase = 'results';
+                        appState.hasSearched = true;
+                        appState.searchSubmenuOpen = true;
+                        appState.plansSubmenuOpen = true;
+                        updateSubmenuVisuals();
+
+                        // 更新報告元資訊
+                        document.getElementById('report-meta-badge').textContent = `${getCategoryLabel(selectedCategory)} · ${queryText} · ${count} ${t('metaPlansUnit')}`;
+                        const now = new Date();
+                        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                        document.getElementById('report-timestamp').textContent = `SYNC ${timeStr}`;
+
+                        // 依序渲染側邊欄動態方案、圖二資料卡、圖三比對表、圖四結論
+                        renderSidebarPlans(appState.activePlans);
+                        renderPlanCards(appState.activePlans);
+                        renderComparisonTable(appState.activePlans);
+                        renderConclusion(appState.activePlans, selectedCategory, queryText);
+
+                        // 行動裝置顯示快速收合搜尋條件按鈕
+                        const collapseBtn = document.getElementById('mobile-header-collapse-btn');
+                        collapseBtn.classList.remove('hidden');
+                        collapseBtn.textContent = isMobileSearchCompact ? t('expandCriteria') : t('collapseCriteria');
+
+                        // 預設高亮第一個方案
+                        if (appState.activePlans.length > 0) {
+                            highlightSidebarItem(appState.activePlans[0].id);
+                        }
+
+                        showToast(t('toastSearchDone')(queryText, count));
+                    }
+                });
+            } catch (err) {
+                console.error('確認搜尋渲染錯誤:', err);
                 showToast(t('toastSearchError'));
             }
         }
@@ -2543,6 +3018,57 @@
                 setTimeout(() => toast.remove(), 260);
             }, 2600);
         }
+
+        /* =========================================================
+           6. 頁面初始化掛載
+           ========================================================= */
+        window.onload = function () {
+            try {
+                // 還原儲存之主題設定
+                let savedTheme = 'light';
+                let savedLang = 'zh';
+                try {
+                    savedTheme = localStorage.getItem('nodiff-theme') || 'light';
+                    savedLang = localStorage.getItem('nodiff-lang') || 'zh';
+                } catch (_) {}
+
+                setTheme(savedTheme, true);
+                setLanguage(savedLang, true);
+
+                // 綁定分類單選視覺更新
+                document.querySelectorAll('input[name="category"]').forEach(radio => {
+                    radio.addEventListener('change', updateCategoryRadioStyles);
+                });
+                updateCategoryRadioStyles();
+
+                // 初始化側邊欄與子選單狀態
+                toggleSidebar(window.innerWidth >= 768);
+                updateSubmenuVisuals();
+
+                // 視窗尺寸變化時同步側邊欄佈局
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth >= 768 && appState.sidebarOpen) {
+                        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
+                        document.getElementById('main-wrapper').classList.add('md:ml-64');
+                    }
+                });
+
+                // 監聽捲動更新側邊欄高亮項目
+                window.addEventListener('scroll', handleScrollSpy, { passive: true });
+
+                // 點擊設定彈窗背景遮罩可關閉彈窗
+                const settingsModal = document.getElementById('settings-modal');
+                if (settingsModal) {
+                    settingsModal.addEventListener('click', (e) => {
+                        if (e.target === settingsModal) {
+                            toggleSettingsModal(false);
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error('初始化錯誤:', err);
+            }
+        };
     </script>
 </body>
 </html>

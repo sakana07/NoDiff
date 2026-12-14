@@ -23,7 +23,11 @@ b{font-size:23px;font-weight:400}
 @media(max-width:400px){body{padding:16px}a{gap:10px;padding:16px}}
 form{padding:18px;border-radius:16px;background:#fff;border:1px solid #ded5cb}
 input,button{font:inherit;padding:10px 12px;border-radius:10px;width:100%;margin-top:8px}
-input{border:1px solid #ab998d}
+input{border:1px solid #c9bbae;color:#392f29;background:#fcfaf7}
+input:focus{outline:3px solid #8f412721;border-color:#99583b}
+input[aria-invalid="true"]{border-color:#a55740;background:#fffaf6}
+#code-error:not(:empty){margin:8px 0 4px;color:#813e2a;background:#f7eee7;border-radius:9px;padding:9px 12px;font-size:14px;line-height:1.5}
+#code-error:empty{margin:0}
 button{background:#8f4127;color:white;border:none;cursor:pointer}
 button:disabled{opacity:.6}
 #notice{color:#943714;margin:8px 0 0}
@@ -37,9 +41,10 @@ button:disabled{opacity:.6}
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="5"/><path d="M13 12h9m-2 0v4m-4-4v3"/></svg>
 <span><strong>有，進入 AI 搜尋</strong><small>使用私人存取碼，讓 AI 分析你的問題。</small></span><b aria-hidden="true">→</b>
 </a>
-<form id="login" hidden>
+<form id="login" hidden novalidate>
 <label for="access-code">私人存取碼</label>
-<input id="access-code" type="password" required autocomplete="off" maxlength="43" minlength="43" pattern="[A-Za-z0-9_-]{43}">
+<input id="access-code" type="password" aria-describedby="code-error" placeholder="輸入私人存取碼" required autocomplete="off" maxlength="43" minlength="43" pattern="[A-Za-z0-9_-]{43}">
+<p id="code-error" role="alert"></p>
 <button>驗證並進入 AI 搜尋</button>
 </form>
 <p id="notice" role="status"></p>
@@ -56,6 +61,16 @@ if (api) {
     const notice = document.querySelector('#notice');
     const enter = document.querySelector('#enter');
     const button = form.querySelector('button');
+    const error = document.querySelector('#code-error');
+    function fieldError(message) {
+        error.textContent = message;
+        code.setAttribute('aria-invalid', String(Boolean(message)));
+        if (message) code.focus();
+    }
+    code.addEventListener('input', () => {
+        fieldError('');
+        notice.textContent = '';
+    });
     function showLogin() {
         form.hidden = false;
         enter.setAttribute('aria-expanded', 'true');
@@ -63,6 +78,7 @@ if (api) {
     }
     async function signIn(token) {
         if (button.disabled) return;
+        fieldError('');
         button.disabled = true;
         notice.textContent = '正在驗證…';
         try {
@@ -76,8 +92,12 @@ if (api) {
                 return;
             }
             showLogin();
-            notice.textContent = response.status === 401
-                ? (token ? '存取碼無效，請重新輸入。' : '') : '驗證服務暫時無法使用。';
+            notice.textContent = '';
+            if (response.status === 401) {
+                if (token) fieldError('存取碼無效，請確認後重新輸入。');
+            } else {
+                notice.textContent = '驗證服務暫時無法使用。';
+            }
         } catch {
             showLogin();
             notice.textContent = '連線失敗，請稍後再試，或先看示範。';
@@ -94,12 +114,18 @@ if (api) {
     };
     form.onsubmit = event => {
         event.preventDefault();
-        const token = code.value;
+        if (button.disabled) return;
+        notice.textContent = '';
+        const token = code.value.trim();
+        if (!token) return fieldError('請先輸入私人存取碼。');
+        if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+            return fieldError('存取碼格式不符，請貼上完整的 43 個字元。');
+        }
         code.value = '';
         signIn(token);
     };
     if (location.hash === '#login') showLogin();
-    window.addEventListener('pageshow', () => { code.value = ''; notice.textContent = ''; });
+    window.addEventListener('pageshow', () => { fieldError(''); code.value = ''; notice.textContent = ''; });
 }
 </script>
 </body>

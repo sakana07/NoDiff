@@ -88,6 +88,24 @@
     </script>
 
     <style>
+        @media (width < 640px) {
+            #search-form > :last-child,
+            #search-form > :last-child > :last-child { gap: 0.375rem; }
+            #search-form button[type="submit"] { padding-inline: 0.75rem; }
+        }
+        @media (width < 400px) {
+            #search-form button[type="submit"] + [aria-hidden],
+            #search-form button[type="submit"] svg { display: none; }
+            #search-form button[type="submit"] { padding-inline: 0.5rem; }
+        }
+        @media (width < 768px) {
+            #reopen-sidebar-btn { display: none; }
+            #sidebar > div:first-child { padding-top: 0.75rem; padding-left: 1rem; }
+            #sidebar-close { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; }
+        }
+        @media (640px <= width < 768px) {
+            #sidebar > div:first-child { padding-left: 1.5rem; }
+        }
         /* 自訂捲軸樣式，維持整體溫潤極簡美感 */
         ::-webkit-scrollbar {
             width: 6px;
@@ -287,7 +305,7 @@
             <div class="px-4 py-3.5 border-b border-sand-200/80 dark:border-sand-700/60 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
                     <!-- 側邊欄收合按鈕 (≡) -->
-                    <button onclick="toggleSidebar()" title="收合側邊欄" aria-label="收合側邊欄"
+                    <button id="sidebar-close" type="button" onclick="toggleSidebar(false)" title="收合側邊欄" aria-label="收合側邊欄"
                         class="p-2 rounded-lg border border-sand-300/70 dark:border-sand-700 bg-sand-50/80 dark:bg-sand-800/70 hover:bg-sand-50 dark:hover:bg-sand-700 text-sand-700 dark:text-sand-200 transition-all active:scale-95">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                             <line x1="4" y1="7" x2="20" y2="7"></line>
@@ -455,7 +473,15 @@
 
                 <!-- 永久置頂搜尋控制列 (對應圖一，捲動時固定於視窗頂端) -->
                 <header id="sticky-search-header" class="sticky top-0 z-20 bg-sand-100/90 dark:bg-sand-900/90 backdrop-blur-md border-b border-sand-200/90 dark:border-sand-700/70 transition-all duration-300">
-                    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-4 md:pt-4">
+                        <button id="mobile-menu-toggle" type="button" onclick="toggleSidebar(true)" aria-controls="sidebar" aria-expanded="false" title="展開側邊欄" aria-label="展開側邊欄"
+                            class="md:hidden grid place-items-center w-9 h-9 shrink-0 mb-2 p-2 rounded-lg border border-sand-300/70 dark:border-sand-700 bg-sand-50/80 dark:bg-sand-800/70 hover:bg-sand-50 dark:hover:bg-sand-700 text-sand-700 dark:text-sand-200 transition-all active:scale-95">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <line x1="4" y1="7" x2="20" y2="7"></line>
+                                <line x1="4" y1="12" x2="20" y2="12"></line>
+                                <line x1="4" y1="17" x2="20" y2="17"></line>
+                            </svg>
+                        </button>
 
                         <!-- 幾何科技感外框 (呼應手繪稿左上 Logo、右上與左下 L 型線框) -->
                         <div class="relative rounded-2xl bg-sand-50/90 dark:bg-[#26231F]/90 border border-sand-200/80 dark:border-sand-700/70 shadow-soft px-4 sm:px-6 py-4 transition-all">
@@ -464,17 +490,9 @@
                             <span class="pointer-events-none absolute -bottom-[1px] -left-[1px] w-7 h-7 border-b-2 border-l-2 border-terracotta-500/65 rounded-bl-2xl"></span>
 
                             <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
-                                <!-- 品牌標題 NoDiff + 行動端漢堡鈕 -->
+                                <!-- 品牌標題 NoDiff -->
                                 <div class="flex items-center justify-between lg:flex-col lg:items-start lg:justify-between shrink-0 lg:w-44">
                                     <div class="flex items-center gap-2.5">
-                                        <!-- 行動裝置快速展開側邊欄按鈕 -->
-                                        <button onclick="toggleSidebar(true)" class="md:hidden p-1.5 -ml-1 rounded-lg border border-sand-200 dark:border-sand-700 text-sand-700 dark:text-sand-200" aria-label="開啟選單">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                                <line x1="4" y1="7" x2="20" y2="7"></line>
-                                                <line x1="4" y1="12" x2="20" y2="12"></line>
-                                                <line x1="4" y1="17" x2="20" y2="17"></line>
-                                            </svg>
-                                        </button>
                                         <div>
                                             <h1 class="text-2xl sm:text-[26px] font-bold tracking-tight text-sand-900 dark:text-sand-50 leading-none flex items-center gap-1.5">
                                                 <span>NoDiff</span>
@@ -498,10 +516,10 @@
                                 </div>
 
                                 <!-- 搜尋表單（分類、關鍵字、筆數、Search 按鈕與精準瞄準鏡圖示） -->
-                                <form id="search-form" onsubmit="handleSearchSubmit(event)" class="flex-1 space-y-3 min-w-0">
+                                <form id="search-form" onsubmit="handleSearchSubmit(event)" class="flex-1 grid grid-rows-[1fr_auto_1fr] gap-y-2 min-w-0">
                                     <!-- 第一列：分類單選 -->
-                                    <div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-3">
-                                        <span data-i18n="labelCategory" class="text-xs font-semibold text-sand-600 dark:text-sand-400 sm:w-16 sm:pt-1 shrink-0 tracking-wide">分類：</span>
+                                    <div class="flex items-center gap-2 sm:gap-3">
+                                        <span data-i18n="labelCategory" class="text-xs font-semibold text-sand-600 dark:text-sand-400 w-16 shrink-0 tracking-wide">分類：</span>
                                         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                                             <label class="category-pill inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-sand-700 dark:text-sand-200 cursor-pointer select-none hover:text-terracotta-600 dark:hover:text-terracotta-300 transition-colors">
                                                 <input type="radio" name="category" value="金融" class="sr-only">
@@ -537,18 +555,18 @@
                                     </div>
 
                                     <!-- 第二列：搜尋輸入框 -->
-                                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
-                                        <label for="search-input" data-i18n="labelQuery" class="text-xs font-semibold text-sand-600 dark:text-sand-400 sm:w-16 shrink-0 tracking-wide">搜尋：</label>
-                                        <div class="relative flex-1 max-w-xl">
+                                    <div class="flex items-center gap-2 sm:gap-3">
+                                        <label for="search-input" data-i18n="labelQuery" class="text-xs font-semibold text-sand-600 dark:text-sand-400 w-16 shrink-0 tracking-wide">搜尋：</label>
+                                        <div class="relative flex-1 min-w-0 max-w-xl">
                                             <input id="search-input" type="text" value="木質調 香水" data-i18n-placeholder="searchPlaceholder" placeholder="輸入欲比對的主題關鍵字..."
                                                 class="w-full px-3.5 py-2 rounded-xl bg-sand-100/80 dark:bg-sand-900/70 border border-sand-300/80 dark:border-sand-700 text-sm text-sand-900 dark:text-sand-50 placeholder-sand-400 focus:outline-none focus:border-terracotta-500 focus:shadow-glow transition-all">
                                         </div>
                                     </div>
 
                                     <!-- 第三列：筆數選擇 + Search 按鈕 + 精準瞄準鏡 Icon -->
-                                    <div class="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
                                         <div class="flex items-center gap-2 sm:gap-3">
-                                            <label for="count-select" data-i18n="labelCount" class="text-xs font-semibold text-sand-600 dark:text-sand-400 sm:w-16 shrink-0 tracking-wide">筆數：</label>
+                                            <label for="count-select" data-i18n="labelCount" class="text-xs font-semibold text-sand-600 dark:text-sand-400 w-16 shrink-0 tracking-wide">筆數：</label>
                                             <div class="relative">
                                                 <select id="count-select"
                                                     class="appearance-none pl-3.5 pr-8 py-1.5 rounded-xl bg-sand-100/80 dark:bg-sand-900/70 border border-sand-300/80 dark:border-sand-700 text-sm font-mono font-semibold text-sand-800 dark:text-sand-100 focus:outline-none focus:border-terracotta-500 focus:shadow-glow cursor-pointer transition-all">
@@ -775,17 +793,14 @@
                  檢視 B：關於 NoDiff 頁面 (點擊側邊欄「關於」時切換)
                  ===================================================== -->
             <div id="view-about" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 animate-fade-up">
-                <!-- 行動端頂部開啟側邊欄按鈕 -->
-                <div class="md:hidden mb-4">
-                    <button onclick="toggleSidebar(true)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sand-50 dark:bg-sand-800 border border-sand-200 dark:border-sand-700 text-xs font-medium text-sand-700 dark:text-sand-200">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                            <line x1="4" y1="7" x2="20" y2="7"></line>
-                            <line x1="4" y1="12" x2="20" y2="12"></line>
-                            <line x1="4" y1="17" x2="20" y2="17"></line>
-                        </svg>
-                        <span data-i18n="mobileOpenMenu">開啟導覽選單</span>
-                    </button>
-                </div>
+                <button id="about-menu-toggle" type="button" onclick="toggleSidebar(true)" aria-controls="sidebar" aria-expanded="false" title="展開側邊欄" aria-label="展開側邊欄"
+                    class="md:hidden grid place-items-center w-9 h-9 shrink-0 -mt-7 sm:-mt-11 mb-4 p-2 rounded-lg border border-sand-300/70 dark:border-sand-700 bg-sand-50/80 dark:bg-sand-800/70 hover:bg-sand-50 dark:hover:bg-sand-700 text-sand-700 dark:text-sand-200 transition-all active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="17" x2="20" y2="17"></line>
+                    </svg>
+                </button>
 
                 <div class="relative rounded-3xl bg-sand-50 dark:bg-[#26231F] border border-sand-200 dark:border-sand-700/80 shadow-card p-7 sm:p-10">
                     <span class="pointer-events-none absolute -top-[1px] -right-[1px] w-8 h-8 border-t-2 border-r-2 border-terracotta-500/65 rounded-tr-3xl"></span>
@@ -1876,6 +1891,9 @@
 
             const sidebar = document.getElementById('sidebar');
             const mainWrapper = document.getElementById('main-wrapper');
+            document.querySelectorAll('button[aria-controls="sidebar"]').forEach(button => {
+                button.setAttribute('aria-expanded', String(appState.sidebarOpen));
+            });
             const reopenBtn = document.getElementById('reopen-sidebar-btn');
             const backdrop = document.getElementById('mobile-sidebar-backdrop');
             const isDesktop = window.innerWidth >= 768;
@@ -2962,10 +2980,10 @@
             const btn = document.getElementById('mobile-header-collapse-btn');
             isMobileSearchCompact = !isMobileSearchCompact;
             if (isMobileSearchCompact) {
-                form.classList.add('hidden', 'lg:block');
+                form.classList.add('hidden', 'lg:grid');
                 btn.textContent = t('expandCriteria');
             } else {
-                form.classList.remove('hidden', 'lg:block');
+                form.classList.remove('hidden', 'lg:grid');
                 btn.textContent = t('collapseCriteria');
             }
         }
@@ -3046,11 +3064,8 @@
                 updateSubmenuVisuals();
 
                 // 視窗尺寸變化時同步側邊欄佈局
-                window.addEventListener('resize', () => {
-                    if (window.innerWidth >= 768 && appState.sidebarOpen) {
-                        document.getElementById('mobile-sidebar-backdrop').classList.add('hidden');
-                        document.getElementById('main-wrapper').classList.add('md:ml-64');
-                    }
+                window.matchMedia('(min-width: 768px)').addEventListener('change', event => {
+                    toggleSidebar(event.matches);
                 });
 
                 // 監聽捲動更新側邊欄高亮項目
